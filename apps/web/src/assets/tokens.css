@@ -1,0 +1,79 @@
+:root {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --bg-deep: #0d0808;
+  --bg-page: #120b0b;
+  --surface-1: var(--red-1);
+  --surface-2: var(--red-2);
+  --surface-3: var(--red-3);
+  --surface-hover: var(--red-a3);
+
+  /* Borders */
+  --border-subtle: var(--red-a4);
+  --border-default: var(--red-a6);
+  --border-strong: var(--red-a8);
+
+  /* Text */
+  --text-strong: var(--red-12);
+  --text-body: var(--red-12);
+  --text-muted: var(--red-11);
+  --text-on-brand: #120b0b;
+
+  /* Brand */
+  --brand: var(--red-9);
+  --brand-hover: var(--red-10);
+  --brand-pressed: var(--red-8);
+  --link: var(--red-11);
+  --focus-ring: var(--red-9);
+
+  /* Status */
+  --status-open: var(--green-11);
+  --status-contact: var(--amber-11);
+  --status-closed: var(--red-11);
+
+  /* Overlay & Elevation */
+  --overlay-backdrop: rgba(13, 8, 8, 0.72);
+  --shadow-elevated: 0 4px 24px rgba(13, 8, 8, 0.45);
+
+  /* Typography */
+  --font-display: "Sora Variable", "Sora", "Segoe UI", sans-serif;
+  --font-sans: "Inter Variable", "Inter", "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", Consolas, monospace;
+
+  /* Layout */
+  --container-public: 1200px;
+  --container-prose: 720px;
+  --container-admin: 1440px;
+  --admin-sidebar-width: 240px;
+  --header-height: 64px;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+
+  /* Radii */
+  --radius-control: 6px;
+  --radius-card: 10px;
+  --radius-panel: 14px;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --duration-fast: 150ms;
+  --duration-medium: 200ms;
+  --duration-route: 120ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  background: var(--bg-page);
+  color: var(--text-body);
+}

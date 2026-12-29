@@ -1,23 +1,111 @@
+import { nextTick } from "vue";
 import { createRouter, createWebHistory } from "vue-router";
-import HomeView from "../views/HomeView.vue";
+import PublicLayout from "@/layouts/PublicLayout.vue";
+import AdminLayout from "@/layouts/AdminLayout.vue";
+import HomeView from "@/views/HomeView.vue";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
+  scrollBehavior(to, _from, savedPosition) {
+    if (savedPosition) {
+      return savedPosition;
+    }
+    if (to.hash) {
+      return { el: to.hash, behavior: "smooth" };
+    }
+    return { top: 0 };
+  },
   routes: [
     {
       path: "/",
-      name: "home",
-      component: HomeView,
+      component: PublicLayout,
+      children: [
+        {
+          path: "",
+          name: "home",
+          component: HomeView,
+          meta: { title: "Reddit Clan System" },
+        },
+        {
+          path: "clans",
+          name: "clans",
+          component: () => import("@/views/ClansView.vue"),
+          meta: { title: "Clan Directory" },
+        },
+        {
+          path: "wiki",
+          name: "wiki",
+          component: () => import("@/views/WikiView.vue"),
+          meta: { title: "Wiki" },
+        },
+        {
+          path: "wiki/:page",
+          name: "wiki-page",
+          component: () => import("@/views/WikiView.vue"),
+          meta: { title: "Wiki" },
+        },
+      ],
     },
     {
-      path: "/about",
-      name: "about",
-      // route level code-splitting
-      // this generates a separate chunk (About.[hash].js) for this route
-      // which is lazy-loaded when the route is visited.
-      component: () => import("../views/AboutView.vue"),
+      path: "/admin/login",
+      name: "admin-login",
+      component: () => import("@/views/admin/AdminLoginView.vue"),
+      meta: { title: "Moderator Sign In" },
+    },
+    {
+      path: "/admin",
+      component: AdminLayout,
+      children: [
+        {
+          path: "",
+          name: "admin-overview",
+          component: () => import("@/views/admin/AdminOverviewView.vue"),
+          meta: { title: "Overview" },
+        },
+        {
+          path: "clans",
+          name: "admin-clans",
+          component: () => import("@/views/admin/AdminOverviewView.vue"),
+          meta: { title: "Clans" },
+        },
+        {
+          path: "family-clans",
+          name: "admin-family-clans",
+          component: () => import("@/views/admin/AdminOverviewView.vue"),
+          meta: { title: "Family clans" },
+        },
+        {
+          path: "wiki",
+          name: "admin-wiki",
+          component: () => import("@/views/admin/AdminOverviewView.vue"),
+          meta: { title: "Wiki pages" },
+        },
+        {
+          path: "sync",
+          name: "admin-sync",
+          component: () => import("@/views/admin/AdminOverviewView.vue"),
+          meta: { title: "Sync" },
+        },
+      ],
     },
   ],
+});
+
+router.afterEach(async (to, from) => {
+  const title = typeof to.meta.title === "string" ? to.meta.title : "Reddit Clan System";
+  document.title = `${title} — RCS Clans`;
+
+  // Move focus to main heading on client-side navigation (skip initial load)
+  if (from.matched.length > 0 && to.path !== from.path) {
+    await nextTick();
+    const heading = document.querySelector<HTMLElement>("main h1, #main-content");
+    if (heading) {
+      if (!heading.hasAttribute("tabindex")) {
+        heading.setAttribute("tabindex", "-1");
+      }
+      heading.focus({ preventScroll: true });
+    }
+  }
 });
 
 export default router;

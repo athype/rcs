@@ -4,14 +4,20 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vp dev",
     "build": "run-p type-check \"build-only {@}\" --",
-    "preview": "vite preview",
-    "test:unit": "vitest",
-    "build-only": "vite build",
+    "preview": "vp preview",
+    "test": "vp test run",
+    "test:unit": "vp test",
+    "build-only": "vp build",
     "type-check": "vue-tsc --build"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "catalog:",
+    "@fontsource-variable/jetbrains-mono": "catalog:",
+    "@fontsource-variable/sora": "catalog:",
+    "@radix-ui/colors": "catalog:",
+    "lucide-vue-next": "catalog:",
     "pinia": "^4.1.0",
     "vue": "^3.5.47",
     "vue-router": "^5.6.1"

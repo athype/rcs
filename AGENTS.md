@@ -33,3 +33,31 @@ release. Add a tool name to select part of the graph. For example, run
 - [ ] If setup, runtime, or package-manager behavior looks wrong, run `vp env doctor` and include its output when asking for help.
 
 <!--VITE PLUS END-->
+
+# RCS Clans Project Guidelines
+
+## Monorepo Structure
+
+- `apps/web` — Vue 3, Vue Router, Pinia frontend for the public site (Home, Clan Directory, Wiki) and moderator Admin.
+- `apps/DESIGN.md` — Source of truth for visual direction, color tokens, typography, layout, components, motion, and accessibility.
+- `packages/utils` — Shared TypeScript utility library built with `vp pack`.
+
+## Design System (`apps/DESIGN.md`)
+
+- **Dark-only v1**: `<html lang="en" class="dark">` and `color-scheme: dark`. Do not add a light theme until specified.
+- **Semantic tokens only in `.vue` files**: All colors, shadows, and overlays must reference CSS custom properties defined in `apps/web/src/assets/tokens.css` (built on `@radix-ui/colors` `red-dark`, `red-dark-alpha`, `green-dark`, `amber-dark`). Never hardcode raw hex or `rgba(...)` values in Vue components.
+- **Contrast**: Primary buttons use `var(--text-on-brand)` (`#120b0b`) on `var(--brand)` (`--red-9`), never white text (fails WCAG AA for normal text). Body copy uses `--red-12`, links and secondary labels use `--red-11`.
+- **Status indicators**: Always pair an icon with uppercase mono text on `--surface-2` with `--border-subtle` (never solid green/amber fills). Use `StatusPill.vue`.
+- **Typography**: Loaded locally via Fontsource variable packages — Sora (`--font-display`), Inter (`--font-sans`), JetBrains Mono (`--font-mono`). No text below `12px`. Prose lines cap at `68ch`.
+- **Brand naming**: Wordmark is `RCS CLANS`. Never use bare `RCS` alone in titles or metadata; use `RCS Clans` or `Reddit Clan System`.
+
+## Code & Accessibility Conventions
+
+- **Linting**: Root `vite.config.ts` enables `@cloudflare/oxlint-config/vite-plus` with `typeCheck: true`, `"no-console": ["error", { allow: ["error"] }]`, and `"vite-plus/prefer-vite-plus-imports": "error"`. Do not leave `console.log` calls in source code.
+- **Navigation**: `SiteHeader.vue` uses a single `NAV_ITEMS` source of truth for desktop hero nav, sticky desktop nav, and mobile drawer. Decorative duplicate labels (e.g., hover text stack) must have `aria-hidden="true"`.
+- **Accessibility**: Maintain `44px` minimum tap targets on mobile, visible `:focus-visible` `2px` `--focus-ring` outlines, skip links, focus trapping/restoration on dialogs/drawers (`Esc` closes and returns focus), focus move to main heading on client route changes, and `prefers-reduced-motion: reduce` support.
+- **Layout**: Never use `100vw` on page-level headers or overlays (use `width: 100%` or `inset: 0`). Anchor targets inherit `scroll-margin-top: 88px`.
+
+## Validation
+
+Run `vp run ready` from the repo root to execute `vp check` (format, lint, type-check), `vp run -r test`, and `vp run -r build`.
