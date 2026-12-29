@@ -3,9 +3,10 @@ import { RouterLink } from "vue-router";
 import { ExternalLink } from "lucide-vue-next";
 import RcsShield from "@/components/ui/RcsShield.vue";
 import { useClansStore } from "@/stores/clans";
+import { RCS_DISCORD_URL } from "@/constants/links";
 
 const clansStore = useClansStore();
-const DISCORD_URL = "https://discord.gg/rcs";
+const DISCORD_URL = RCS_DISCORD_URL;
 </script>
 
 <template>

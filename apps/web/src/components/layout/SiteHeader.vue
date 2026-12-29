@@ -3,6 +3,7 @@ import { nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { RouterLink, useRoute } from "vue-router";
 import { ExternalLink } from "lucide-vue-next";
 import RcsShield from "@/components/ui/RcsShield.vue";
+import { RCS_DISCORD_URL } from "@/constants/links";
 
 interface NavItem {
   label: string;
@@ -16,7 +17,7 @@ const NAV_ITEMS: Array<NavItem> = [
   { label: "Rules", to: "/wiki/rules" },
 ];
 
-const DISCORD_URL = "https://discord.gg/rcs";
+const DISCORD_URL = RCS_DISCORD_URL;
 const MOBILE_BREAKPOINT_QUERY = "(min-width: 901px)";
 
 const route = useRoute();

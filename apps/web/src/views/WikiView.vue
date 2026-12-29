@@ -1,91 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { RouterLink, useRoute } from "vue-router";
-import { AlertTriangle, ArrowLeft, ArrowRight, ChevronDown } from "lucide-vue-next";
-
-interface WikiEntry {
-  slug: string;
-  title: string;
-  lastRevised: string;
-  summary: string;
-  sections: Array<{ heading: string; body: string }>;
-  callout?: { type: "rule" | "warning"; text: string };
-}
-
-const WIKI_PAGES: Array<WikiEntry> = [
-  {
-    slug: "rules",
-    title: "Rules & FairPlay",
-    lastRevised: "2026-12-29",
-    summary: "Core expectations for every verified clan and member inside the Reddit Clan System.",
-    sections: [
-      {
-        heading: "FairPlay policy",
-        body: "All verified clans and family rosters must adhere to Supercell Terms of Service. Automation, modding, or account sharing compromises league standing.",
-      },
-      {
-        heading: "Leadership standards",
-        body: "Clan leaders maintain accurate directory records, respond to moderator checks, and report feeder clan updates promptly.",
-      },
-    ],
-    callout: {
-      type: "rule",
-      text: "This is scaffold copy. Replace with the canonical Reddit Clan System wiki markdown when wiring data sync.",
-    },
-  },
-  {
-    slug: "prospective-clans",
-    title: "Prospective clans",
-    lastRevised: "2026-12-29",
-    summary: "Eligibility checklist and verification workflow for clans applying to join the RCS.",
-    sections: [
-      {
-        heading: "Minimum requirements",
-        body: "Consistent war activity, active Reddit/Discord leadership, and an established roster history are reviewed during intake.",
-      },
-    ],
-  },
-  {
-    slug: "promoted-leaders",
-    title: "Promoted leaders",
-    lastRevised: "2026-12-29",
-    summary: "How leadership handoffs and verified leader promotions are recorded.",
-    sections: [
-      {
-        heading: "Transition tracking",
-        body: "Notify moderators before transferring clan leadership so wiki records and Discord permissions stay synchronized.",
-      },
-    ],
-  },
-  {
-    slug: "unban",
-    title: "Unban",
-    lastRevised: "2026-12-29",
-    summary: "Appeal procedure and moderator review criteria for community bans.",
-    sections: [
-      {
-        heading: "Submitting an appeal",
-        body: "Appeals are submitted through the official moderation channel with relevant context and account tags.",
-      },
-    ],
-    callout: {
-      type: "warning",
-      text: "Severe FairPlay violations require documented cooling-off periods before reconsideration.",
-    },
-  },
-  {
-    slug: "other-associations",
-    title: "Other associations",
-    lastRevised: "2026-12-29",
-    summary: "Partner leagues, event organizers, and affiliated Clash of Clans communities.",
-    sections: [
-      {
-        heading: "Partner directory",
-        body: "Placeholder listing for allied war leagues and inter-clan tournament series.",
-      },
-    ],
-  },
-];
+import { AlertTriangle, ArrowLeft, ArrowRight, ChevronDown, ExternalLink } from "lucide-vue-next";
+import StatusPill from "@/components/ui/StatusPill.vue";
+import { WIKI_PAGES } from "@/data/wikiPages";
+import type { WikiPage } from "@/data/wikiPages";
 
 const route = useRoute();
 const mobileNavOpen = ref(false);
@@ -100,7 +19,7 @@ const currentIndex = computed(() => {
   return idx >= 0 ? idx : 0;
 });
 
-const activePage = computed<WikiEntry>(() => WIKI_PAGES[currentIndex.value] ?? WIKI_PAGES[0]!);
+const activePage = computed<WikiPage>(() => WIKI_PAGES[currentIndex.value] ?? WIKI_PAGES[0]!);
 const prevPage = computed(() =>
   currentIndex.value > 0 ? WIKI_PAGES[currentIndex.value - 1] : null,
 );
@@ -123,65 +42,314 @@ const nextPage = computed(() =>
           <span>On this page</span>
           <ChevronDown :size="16" :class="{ rotated: mobileNavOpen }" aria-hidden="true" />
         </button>
-        <nav v-if="mobileNavOpen" class="mobile-wiki-links" aria-label="Wiki pages">
-          <RouterLink
-            v-for="page in WIKI_PAGES"
-            :key="page.slug"
-            :to="`/wiki/${page.slug}`"
-            class="wiki-nav-link"
-            :class="{ 'is-active': page.slug === activePage.slug }"
-            @click="mobileNavOpen = false"
-          >
-            {{ page.title }}
-          </RouterLink>
-        </nav>
+        <div v-if="mobileNavOpen" class="mobile-wiki-panel">
+          <div class="sidebar-group">
+            <span class="mono-label">Wiki pages</span>
+            <nav class="wiki-nav" aria-label="Wiki pages">
+              <RouterLink
+                v-for="page in WIKI_PAGES"
+                :key="page.slug"
+                :to="`/wiki/${page.slug}`"
+                class="wiki-nav-link"
+                :class="{ 'is-active': page.slug === activePage.slug }"
+                @click="mobileNavOpen = false"
+              >
+                {{ page.title }}
+              </RouterLink>
+            </nav>
+          </div>
+          <div v-if="activePage.sections.length > 0" class="sidebar-group">
+            <span class="mono-label">On this page</span>
+            <nav class="wiki-nav" aria-label="Page sections">
+              <a
+                v-for="section in activePage.sections"
+                :key="section.id"
+                :href="`#${section.id}`"
+                class="wiki-nav-link wiki-anchor-link"
+                :class="{ 'is-nested': section.level > 2 }"
+                @click="mobileNavOpen = false"
+              >
+                {{ section.heading }}
+              </a>
+            </nav>
+          </div>
+        </div>
       </div>
 
-      <!-- Desktop sticky nav -->
+      <!-- Desktop sticky sidebar -->
       <aside class="wiki-sidebar">
-        <span class="mono-label">Wiki pages</span>
-        <nav class="wiki-nav" aria-label="Wiki pages">
-          <RouterLink
-            v-for="page in WIKI_PAGES"
-            :key="page.slug"
-            :to="`/wiki/${page.slug}`"
-            class="wiki-nav-link"
-            :class="{ 'is-active': page.slug === activePage.slug }"
-          >
-            {{ page.title }}
-          </RouterLink>
-        </nav>
+        <div class="sidebar-group">
+          <span class="mono-label">Wiki pages</span>
+          <nav class="wiki-nav" aria-label="Wiki pages">
+            <RouterLink
+              v-for="page in WIKI_PAGES"
+              :key="page.slug"
+              :to="`/wiki/${page.slug}`"
+              class="wiki-nav-link"
+              :class="{ 'is-active': page.slug === activePage.slug }"
+            >
+              {{ page.title }}
+            </RouterLink>
+          </nav>
+        </div>
+
+        <div v-if="activePage.sections.length > 0" class="sidebar-group sidebar-toc">
+          <span class="mono-label">On this page</span>
+          <nav class="wiki-nav" aria-label="Page sections">
+            <a
+              v-for="section in activePage.sections"
+              :key="section.id"
+              :href="`#${section.id}`"
+              class="wiki-nav-link wiki-anchor-link"
+              :class="{ 'is-nested': section.level > 2 }"
+            >
+              {{ section.heading }}
+            </a>
+          </nav>
+        </div>
       </aside>
 
       <!-- Article body -->
       <article class="wiki-article">
         <header class="wiki-header">
-          <span class="mono-label">Reddit Clan System Wiki</span>
+          <span class="mono-label">{{ activePage.eyebrow }}</span>
           <h1>{{ activePage.title }}</h1>
-          <p class="wiki-summary">{{ activePage.summary }}</p>
         </header>
 
-        <div
-          v-if="activePage.callout"
-          class="wiki-callout"
-          :class="`wiki-callout--${activePage.callout.type}`"
-        >
-          <AlertTriangle
-            v-if="activePage.callout.type === 'warning'"
-            :size="18"
-            class="callout-icon"
-            aria-hidden="true"
-          />
-          <p>{{ activePage.callout.text }}</p>
+        <div v-if="activePage.introBlocks.length > 0" class="wiki-blocks">
+          <template v-for="(block, idx) in activePage.introBlocks" :key="`intro-${idx}`">
+            <p v-if="block.type === 'paragraph'" class="wiki-paragraph">
+              <template v-for="(seg, sIdx) in block.content" :key="sIdx">
+                <template v-if="typeof seg === 'string'">{{ seg }}</template>
+                <strong v-else-if="seg.type === 'strong'">{{ seg.text }}</strong>
+                <RouterLink v-else-if="seg.type === 'link'" :to="seg.to" class="wiki-inline-link">
+                  {{ seg.text }}
+                </RouterLink>
+                <a
+                  v-else
+                  :href="seg.href"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="wiki-inline-link"
+                >
+                  {{ seg.text }}
+                </a>
+              </template>
+            </p>
+
+            <ul v-else-if="block.type === 'unordered-list'" class="wiki-list">
+              <li v-for="(item, iIdx) in block.items" :key="iIdx">
+                <template v-for="(seg, sIdx) in item" :key="sIdx">
+                  <template v-if="typeof seg === 'string'">{{ seg }}</template>
+                  <strong v-else-if="seg.type === 'strong'">{{ seg.text }}</strong>
+                  <RouterLink v-else-if="seg.type === 'link'" :to="seg.to" class="wiki-inline-link">
+                    {{ seg.text }}
+                  </RouterLink>
+                  <a
+                    v-else
+                    :href="seg.href"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="wiki-inline-link"
+                  >
+                    {{ seg.text }}
+                  </a>
+                </template>
+              </li>
+            </ul>
+
+            <ol v-else-if="block.type === 'ordered-list'" class="wiki-list wiki-list--ordered">
+              <li v-for="(item, iIdx) in block.items" :key="iIdx">
+                <template v-for="(seg, sIdx) in item" :key="sIdx">
+                  <template v-if="typeof seg === 'string'">{{ seg }}</template>
+                  <strong v-else-if="seg.type === 'strong'">{{ seg.text }}</strong>
+                  <RouterLink v-else-if="seg.type === 'link'" :to="seg.to" class="wiki-inline-link">
+                    {{ seg.text }}
+                  </RouterLink>
+                  <a
+                    v-else
+                    :href="seg.href"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="wiki-inline-link"
+                  >
+                    {{ seg.text }}
+                  </a>
+                </template>
+              </li>
+            </ol>
+
+            <div
+              v-else-if="block.type === 'callout'"
+              class="wiki-callout"
+              :class="`wiki-callout--${block.variant}`"
+            >
+              <AlertTriangle
+                v-if="block.variant === 'warning'"
+                :size="18"
+                class="callout-icon"
+                aria-hidden="true"
+              />
+              <p>
+                <template v-for="(seg, sIdx) in block.content" :key="sIdx">
+                  <template v-if="typeof seg === 'string'">{{ seg }}</template>
+                  <strong v-else-if="seg.type === 'strong'">{{ seg.text }}</strong>
+                  <RouterLink v-else-if="seg.type === 'link'" :to="seg.to" class="wiki-inline-link">
+                    {{ seg.text }}
+                  </RouterLink>
+                  <a
+                    v-else
+                    :href="seg.href"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="wiki-inline-link"
+                  >
+                    {{ seg.text }}
+                  </a>
+                </template>
+              </p>
+            </div>
+          </template>
         </div>
 
-        <section v-for="section in activePage.sections" :key="section.heading" class="wiki-section">
-          <h2>{{ section.heading }}</h2>
-          <p>{{ section.body }}</p>
+        <section
+          v-for="section in activePage.sections"
+          :id="section.id"
+          :key="section.id"
+          class="wiki-section"
+        >
+          <h2 v-if="section.level === 2">{{ section.heading }}</h2>
+          <h3 v-else-if="section.level === 3">{{ section.heading }}</h3>
+          <h4 v-else>{{ section.heading }}</h4>
+
+          <template v-for="(block, idx) in section.blocks" :key="`${section.id}-${idx}`">
+            <p v-if="block.type === 'paragraph'" class="wiki-paragraph">
+              <template v-for="(seg, sIdx) in block.content" :key="sIdx">
+                <template v-if="typeof seg === 'string'">{{ seg }}</template>
+                <strong v-else-if="seg.type === 'strong'">{{ seg.text }}</strong>
+                <RouterLink v-else-if="seg.type === 'link'" :to="seg.to" class="wiki-inline-link">
+                  {{ seg.text }}
+                </RouterLink>
+                <a
+                  v-else
+                  :href="seg.href"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="wiki-inline-link"
+                >
+                  {{ seg.text }}
+                </a>
+              </template>
+            </p>
+
+            <ul v-else-if="block.type === 'unordered-list'" class="wiki-list">
+              <li v-for="(item, iIdx) in block.items" :key="iIdx">
+                <template v-for="(seg, sIdx) in item" :key="sIdx">
+                  <template v-if="typeof seg === 'string'">{{ seg }}</template>
+                  <strong v-else-if="seg.type === 'strong'">{{ seg.text }}</strong>
+                  <RouterLink v-else-if="seg.type === 'link'" :to="seg.to" class="wiki-inline-link">
+                    {{ seg.text }}
+                  </RouterLink>
+                  <a
+                    v-else
+                    :href="seg.href"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="wiki-inline-link"
+                  >
+                    {{ seg.text }}
+                  </a>
+                </template>
+              </li>
+            </ul>
+
+            <ol v-else-if="block.type === 'ordered-list'" class="wiki-list wiki-list--ordered">
+              <li v-for="(item, iIdx) in block.items" :key="iIdx">
+                <template v-for="(seg, sIdx) in item" :key="sIdx">
+                  <template v-if="typeof seg === 'string'">{{ seg }}</template>
+                  <strong v-else-if="seg.type === 'strong'">{{ seg.text }}</strong>
+                  <RouterLink v-else-if="seg.type === 'link'" :to="seg.to" class="wiki-inline-link">
+                    {{ seg.text }}
+                  </RouterLink>
+                  <a
+                    v-else
+                    :href="seg.href"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="wiki-inline-link"
+                  >
+                    {{ seg.text }}
+                  </a>
+                </template>
+              </li>
+            </ol>
+
+            <div
+              v-else-if="block.type === 'callout'"
+              class="wiki-callout"
+              :class="`wiki-callout--${block.variant}`"
+            >
+              <AlertTriangle
+                v-if="block.variant === 'warning'"
+                :size="18"
+                class="callout-icon"
+                aria-hidden="true"
+              />
+              <p>
+                <template v-for="(seg, sIdx) in block.content" :key="sIdx">
+                  <template v-if="typeof seg === 'string'">{{ seg }}</template>
+                  <strong v-else-if="seg.type === 'strong'">{{ seg.text }}</strong>
+                  <RouterLink v-else-if="seg.type === 'link'" :to="seg.to" class="wiki-inline-link">
+                    {{ seg.text }}
+                  </RouterLink>
+                  <a
+                    v-else
+                    :href="seg.href"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="wiki-inline-link"
+                  >
+                    {{ seg.text }}
+                  </a>
+                </template>
+              </p>
+            </div>
+
+            <ul v-else-if="block.type === 'status-legend'" class="status-legend">
+              <li v-for="entry in block.items" :key="entry.status" class="status-legend-item">
+                <StatusPill :status="entry.status" :label="entry.label" />
+                <span>{{ entry.description }}</span>
+              </li>
+            </ul>
+
+            <div v-else-if="block.type === 'directory-cta'" class="directory-cta-panel">
+              <div class="directory-cta-copy">
+                <h3>{{ block.heading }}</h3>
+                <p>{{ block.description }}</p>
+              </div>
+              <RouterLink :to="block.to" class="btn btn-primary btn-md">
+                <span>{{ block.buttonLabel }}</span>
+                <ArrowRight :size="15" aria-hidden="true" />
+              </RouterLink>
+            </div>
+          </template>
         </section>
 
         <footer class="wiki-footer">
-          <span class="mono-label">Last revised {{ activePage.lastRevised }}</span>
+          <div class="wiki-revision-row">
+            <span class="mono-label">
+              Last revised {{ activePage.lastRevised }} · by {{ activePage.revisedBy }}
+            </span>
+            <a
+              :href="activePage.sourceUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="wiki-source-link"
+            >
+              <span>View on Reddit</span>
+              <ExternalLink :size="13" aria-hidden="true" />
+            </a>
+          </div>
           <div class="wiki-pagination">
             <RouterLink
               v-if="prevPage"
@@ -228,25 +396,37 @@ const nextPage = computed(() =>
   top: calc(var(--header-height) + var(--space-6));
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-6);
+}
+
+.sidebar-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.sidebar-toc {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-subtle);
 }
 
 .wiki-nav {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 2px;
 }
 
 .wiki-nav-link {
   display: flex;
   align-items: center;
-  min-height: 40px;
-  padding: 0 var(--space-3);
+  min-height: 36px;
+  padding: var(--space-1) var(--space-3);
   border-left: 2px solid transparent;
   border-radius: 0 var(--radius-control) var(--radius-control) 0;
   color: var(--text-muted);
   font-size: 0.875rem;
   font-weight: 500;
+  line-height: 1.35;
   text-decoration: none;
   transition:
     color var(--duration-fast) var(--ease-out),
@@ -264,6 +444,15 @@ const nextPage = computed(() =>
   color: var(--text-strong);
 }
 
+.wiki-anchor-link {
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.wiki-anchor-link.is-nested {
+  padding-left: var(--space-6);
+}
+
 .wiki-article {
   display: flex;
   flex-direction: column;
@@ -273,12 +462,62 @@ const nextPage = computed(() =>
 .wiki-header {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-2);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
-.wiki-summary {
-  color: var(--text-muted);
-  font-size: 1.0625rem;
+.wiki-blocks,
+.wiki-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.wiki-section h2 {
+  padding-top: var(--space-2);
+}
+
+.wiki-section h3 {
+  padding-top: var(--space-2);
+  color: var(--text-strong);
+}
+
+.wiki-section h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.wiki-paragraph {
+  color: var(--text-body);
+}
+
+.wiki-inline-link {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.wiki-inline-link:hover,
+.wiki-inline-link:focus-visible {
+  color: var(--brand-hover);
+}
+
+.wiki-list {
+  margin: 0;
+  padding-left: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 68ch;
+  color: var(--text-body);
+}
+
+.wiki-list--ordered {
+  gap: var(--space-3);
 }
 
 .wiki-callout {
@@ -306,10 +545,48 @@ const nextPage = computed(() =>
   margin-top: 2px;
 }
 
-.wiki-section {
+.status-legend {
+  list-style: none;
+  margin: var(--space-2) 0 0;
+  padding: var(--space-4);
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  background: var(--surface-1);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card);
+}
+
+.status-legend-item {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  font-size: 0.9375rem;
+  color: var(--text-body);
+}
+
+.directory-cta-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  margin-top: var(--space-2);
+  padding: var(--space-6);
+  background: var(--surface-1);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card);
+}
+
+.directory-cta-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.directory-cta-copy p {
+  font-size: 0.875rem;
+  color: var(--text-muted);
 }
 
 .wiki-footer {
@@ -320,10 +597,36 @@ const nextPage = computed(() =>
   border-top: 1px solid var(--border-subtle);
 }
 
+.wiki-revision-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.wiki-source-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.wiki-source-link:hover,
+.wiki-source-link:focus-visible {
+  color: var(--brand-hover);
+}
+
 .wiki-pagination {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: var(--space-4);
 }
 
@@ -364,11 +667,19 @@ const nextPage = computed(() =>
     transform: rotate(180deg);
   }
 
-  .mobile-wiki-links {
+  .mobile-wiki-panel {
     display: flex;
     flex-direction: column;
+    gap: var(--space-4);
     border-top: 1px solid var(--border-subtle);
-    padding: var(--space-2);
+    padding: var(--space-4);
+  }
+}
+
+@media (max-width: 640px) {
+  .directory-cta-panel {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
 </style>

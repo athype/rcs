@@ -4,9 +4,10 @@ import { ArrowRight, ExternalLink, ShieldCheck } from "lucide-vue-next";
 import RcsShield from "@/components/ui/RcsShield.vue";
 import StatusPill from "@/components/ui/StatusPill.vue";
 import { useClansStore } from "@/stores/clans";
+import { RCS_DISCORD_URL } from "@/constants/links";
 
 const clansStore = useClansStore();
-const DISCORD_URL = "https://discord.gg/rcs";
+const DISCORD_URL = RCS_DISCORD_URL;
 
 const HOW_IT_WORKS = [
   {
@@ -29,6 +30,11 @@ const HOW_IT_WORKS = [
 
 const WIKI_RESOURCES = [
   {
+    label: "Rules & FairPlay",
+    to: "/wiki/rules",
+    desc: "System rules, password, and Clan Leader Agreement.",
+  },
+  {
     label: "Prospective clans",
     to: "/wiki/prospective-clans",
     desc: "How new clans apply and verify.",
@@ -38,11 +44,10 @@ const WIKI_RESOURCES = [
     to: "/wiki/promoted-leaders",
     desc: "Leader roster and transition rules.",
   },
-  { label: "Unban", to: "/wiki/unban", desc: "Appeals process and review timelines." },
   {
-    label: "Other associations",
-    to: "/wiki/other-associations",
-    desc: "Partner leagues and groups.",
+    label: "Other information",
+    to: "/wiki/rules#other-information",
+    desc: "Reporting issues, official verification checks, and recruitment threads.",
   },
 ];
 </script>
