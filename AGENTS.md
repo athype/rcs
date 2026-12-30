@@ -38,11 +38,12 @@ release. Add a tool name to select part of the graph. For example, run
 
 ## Monorepo Structure
 
+- `apps/api` — NestJS backend (Node.js / Coolify deployment) serving `/api/*`, provider-agnostic OAuth (`OAuthProvider` + `OAuthProviderRegistry`), HMAC-signed cookie sessions, and Discord server role-based admin access.
 - `apps/web` — Vue 3, Vue Router, Pinia frontend for the public site (Home, Clan Directory, Wiki) and moderator Admin.
-- `apps/DESIGN.md` — Source of truth for visual direction, color tokens, typography, layout, components, motion, and accessibility.
+- `apps/web/DESIGN.md` — Source of truth for visual direction, color tokens, typography, layout, components, motion, and accessibility.
 - `packages/utils` — Shared TypeScript utility library built with `vp pack`.
 
-## Design System (`apps/DESIGN.md`)
+## Design System (`apps/web/DESIGN.md`)
 
 - **Dark-only v1**: `<html lang="en" class="dark">` and `color-scheme: dark`. Do not add a light theme until specified.
 - **Semantic tokens only in `.vue` files**: All colors, shadows, and overlays must reference CSS custom properties defined in `apps/web/src/assets/tokens.css` (built on `@radix-ui/colors` `red-dark`, `red-dark-alpha`, `green-dark`, `amber-dark`). Never hardcode raw hex or `rgba(...)` values in Vue components.
@@ -58,6 +59,5 @@ release. Add a tool name to select part of the graph. For example, run
 - **Accessibility**: Maintain `44px` minimum tap targets on mobile, visible `:focus-visible` `2px` `--focus-ring` outlines, skip links, focus trapping/restoration on dialogs/drawers (`Esc` closes and returns focus), focus move to main heading on client route changes, and `prefers-reduced-motion: reduce` support.
 - **Layout**: Never use `100vw` on page-level headers or overlays (use `width: 100%` or `inset: 0`). Anchor targets inherit `scroll-margin-top: 88px`.
 
-## Validation
-
-Run `vp run ready` from the repo root to execute `vp check` (format, lint, type-check), `vp run -r test`, and `vp run -r build`.
+- **Authentication & Authorization**: `apps/api` exposes provider-agnostic `/api/auth/*` endpoints (`providers`, `:provider/login`, `:provider/callback`, `me`, `logout`). Discord OAuth (`identify guilds.members.read`) is the v1 provider and grants `"admin"` when a user holds any role ID in `DISCORD_ADMIN_ROLE_IDS` within `DISCORD_RCS_GUILD_ID`. Add new providers by implementing `OAuthProvider` and registering them in `apps/api/src/auth/auth.module.ts`. Use explicit `@Inject(...)` on NestJS constructor parameters so Vitest runs cleanly without decorator metadata.
+- **Validation**: Run `vp run ready` from the repo root to execute `vp check` (format, lint, type-check), `vp run -r test`, and `vp run -r build`.

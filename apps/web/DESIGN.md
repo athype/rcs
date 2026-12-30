@@ -169,7 +169,7 @@ Fallbacks: `"Sora", "Segoe UI", sans-serif`; `"Inter", "Segoe UI", sans-serif`; 
 
 ### Admin
 
-- `/admin/login`: centered card on `--bg-deep`, shield, "Moderator sign in", one primary "Continue with Reddit" button, small note about RCS mod approval. No password form in v1.
+- `/admin/login`: centered card on `--bg-deep`, shield, "Moderator sign in", provider-agnostic OAuth button(s) (v1: "Continue with Discord"), small note about authorized RCS Discord server roles. No password form in v1.
 - Shell: 240px left sidebar on `--bg-deep` with Overview, Clans, Family clans, Wiki pages, Sync. Top bar with page title, "View site", account menu. Main content on `--bg-page` with `--surface-1` cards.
 - Density: 14px base, 36px table rows. Numeric columns use mono with `tabular-nums`.
 - Editing: slide-over drawer for clan edits, inline status select, bottom dirty-state bar with Cancel and Save. Destructive actions are outlined with icon and verb, then a confirmation dialog.

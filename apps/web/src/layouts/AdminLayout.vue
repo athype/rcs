@@ -1,10 +1,21 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { RouterLink, RouterView, useRoute } from "vue-router";
-import { ArrowLeft, BookOpen, LayoutDashboard, RefreshCw, Shield, Users } from "lucide-vue-next";
+import { RouterLink, RouterView, useRoute, useRouter } from "vue-router";
+import {
+  ArrowLeft,
+  BookOpen,
+  LayoutDashboard,
+  LogOut,
+  RefreshCw,
+  Shield,
+  Users,
+} from "lucide-vue-next";
 import RcsShield from "@/components/ui/RcsShield.vue";
+import { useAuthStore } from "@/stores/auth";
 
 const route = useRoute();
+const router = useRouter();
+const authStore = useAuthStore();
 
 const ADMIN_NAV = [
   { label: "Overview", to: "/admin", icon: LayoutDashboard },
@@ -18,6 +29,11 @@ const pageTitle = computed(() => {
   const title = route.meta.title;
   return typeof title === "string" ? title : "Admin";
 });
+
+async function handleSignOut() {
+  await authStore.logout();
+  await router.push("/admin/login");
+}
 </script>
 
 <template>
@@ -57,7 +73,16 @@ const pageTitle = computed(() => {
     <div class="admin-body">
       <header class="admin-topbar">
         <div class="admin-topbar-title mono-label">{{ pageTitle }}</div>
-        <RouterLink to="/" class="btn btn-secondary btn-sm">View site</RouterLink>
+        <div class="admin-topbar-actions">
+          <span v-if="authStore.user" class="admin-user-name">
+            {{ authStore.user.displayName }}
+          </span>
+          <RouterLink to="/" class="btn btn-secondary btn-sm">View site</RouterLink>
+          <button type="button" class="btn btn-ghost btn-sm" @click="handleSignOut">
+            <LogOut :size="14" aria-hidden="true" />
+            <span>Sign out</span>
+          </button>
+        </div>
       </header>
 
       <main id="main-content" class="admin-main" tabindex="-1">
@@ -175,10 +200,23 @@ const pageTitle = computed(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-4);
   height: var(--header-height);
   padding-inline: var(--space-6);
   background: var(--surface-1);
   border-bottom: 1px solid var(--border-subtle);
+}
+
+.admin-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.admin-user-name {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-strong);
 }
 
 .admin-main {
