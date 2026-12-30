@@ -3,15 +3,17 @@ services:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-rcs}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rcs}
-      POSTGRES_DB: ${POSTGRES_DB:-rcs}
-    ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - POSTGRES_USER=${POSTGRES_USER:-rcs}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-rcs}
+      - POSTGRES_DB=${POSTGRES_DB:-rcs}
+    expose:
+      - "5432"
     volumes:
       - rcs_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-rcs} -d ${POSTGRES_DB:-rcs}"]
+      test:
+        - CMD-SHELL
+        - "pg_isready -U ${POSTGRES_USER:-rcs} -d ${POSTGRES_DB:-rcs}"
       interval: 5s
       timeout: 5s
       retries: 10
@@ -25,44 +27,42 @@ services:
       postgres:
         condition: service_healthy
     environment:
-      PORT: 3000
-      NODE_ENV: ${NODE_ENV:-production}
-      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
-      SESSION_SECRET: ${SESSION_SECRET:-change-me-to-a-long-random-secret}
-      DATABASE_URL: ${DATABASE_URL:-}
-      POSTGRES_HOST: postgres
-      POSTGRES_PORT: 5432
-      POSTGRES_USER: ${POSTGRES_USER:-rcs}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rcs}
-      POSTGRES_DB: ${POSTGRES_DB:-rcs}
-      PRISMA_AUTO_PUSH: ${PRISMA_AUTO_PUSH:-true}
-      PRISMA_AUTO_SEED: ${PRISMA_AUTO_SEED:-true}
-      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
-      DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:-}
-      DISCORD_REDIRECT_URI: ${DISCORD_REDIRECT_URI:-http://localhost:8080/api/auth/discord/callback}
-      DISCORD_RCS_GUILD_ID: ${DISCORD_RCS_GUILD_ID:-}
-      DISCORD_ADMIN_ROLE_IDS: ${DISCORD_ADMIN_ROLE_IDS:-}
-      COC_API_KEYS: ${COC_API_KEYS:-}
-      COC_EMAIL: ${COC_EMAIL:-}
-      COC_PASSWORD: ${COC_PASSWORD:-}
-      COC_KEY_NAME: ${COC_KEY_NAME:-RCS Clans API}
-      COC_SYNC_ENABLED: ${COC_SYNC_ENABLED:-true}
-      REDDIT_CLIENT_ID: ${REDDIT_CLIENT_ID:-}
-      REDDIT_CLIENT_SECRET: ${REDDIT_CLIENT_SECRET:-}
-      REDDIT_USERNAME: ${REDDIT_USERNAME:-}
-      REDDIT_PASSWORD: ${REDDIT_PASSWORD:-}
-      REDDIT_SUBREDDIT: ${REDDIT_SUBREDDIT:-RedditClanSystem}
-      REDDIT_USER_AGENT: ${REDDIT_USER_AGENT:-rcs-clans-app/1.0 (by /r/RedditClanSystem)}
-    ports:
-      - "${API_PORT:-3000}:3000"
+      - PORT=3000
+      - NODE_ENV=${NODE_ENV:-production}
+      - FRONTEND_URL=${FRONTEND_URL:-http://localhost:8080}
+      - SESSION_SECRET=${SESSION_SECRET:-change-me-to-a-long-random-secret}
+      - DATABASE_URL=${DATABASE_URL:-}
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_USER=${POSTGRES_USER:-rcs}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-rcs}
+      - POSTGRES_DB=${POSTGRES_DB:-rcs}
+      - PRISMA_AUTO_PUSH=${PRISMA_AUTO_PUSH:-true}
+      - PRISMA_AUTO_SEED=${PRISMA_AUTO_SEED:-true}
+      - DISCORD_CLIENT_ID=${DISCORD_CLIENT_ID:-}
+      - DISCORD_CLIENT_SECRET=${DISCORD_CLIENT_SECRET:-}
+      - DISCORD_REDIRECT_URI=${DISCORD_REDIRECT_URI:-http://localhost:8080/api/auth/discord/callback}
+      - DISCORD_RCS_GUILD_ID=${DISCORD_RCS_GUILD_ID:-}
+      - DISCORD_ADMIN_ROLE_IDS=${DISCORD_ADMIN_ROLE_IDS:-}
+      - COC_API_KEYS=${COC_API_KEYS:-}
+      - COC_EMAIL=${COC_EMAIL:-}
+      - COC_PASSWORD=${COC_PASSWORD:-}
+      - COC_KEY_NAME=${COC_KEY_NAME:-RCS Clans API}
+      - COC_SYNC_ENABLED=${COC_SYNC_ENABLED:-true}
+      - REDDIT_CLIENT_ID=${REDDIT_CLIENT_ID:-}
+      - REDDIT_CLIENT_SECRET=${REDDIT_CLIENT_SECRET:-}
+      - REDDIT_USERNAME=${REDDIT_USERNAME:-}
+      - REDDIT_PASSWORD=${REDDIT_PASSWORD:-}
+      - REDDIT_SUBREDDIT=${REDDIT_SUBREDDIT:-RedditClanSystem}
+      - REDDIT_USER_AGENT=${REDDIT_USER_AGENT:-rcs-clans-app/1.0 (by /r/RedditClanSystem)}
+    expose:
+      - "3000"
     healthcheck:
       test:
-        [
-          "CMD",
-          "node",
-          "-e",
-          "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
-        ]
+        - CMD
+        - node
+        - "-e"
+        - "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
       interval: 10s
       timeout: 5s
       retries: 10
@@ -77,12 +77,13 @@ services:
       api:
         condition: service_healthy
     environment:
-      API_UPSTREAM: ${API_UPSTREAM:-http://api:3000}
-      NGINX_ENVSUBST_FILTER: "^API_UPSTREAM$"
-    ports:
-      - "${WEB_PORT:-8080}:80"
+      - API_UPSTREAM=${API_UPSTREAM:-http://api:3000}
+    expose:
+      - "80"
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:80/ || exit 1"]
+      test:
+        - CMD-SHELL
+        - "wget -q -O /dev/null http://127.0.0.1:80/ || exit 1"
       interval: 10s
       timeout: 5s
       retries: 5
