@@ -1,3 +1,4 @@
+import { createPinia } from "pinia";
 import { describe, expect, it } from "vite-plus/test";
 import { mount } from "@vue/test-utils";
 import { createMemoryHistory, createRouter } from "vue-router";
@@ -21,7 +22,7 @@ describe("WikiView", () => {
     await router.isReady();
 
     const wrapper = mount(WikiView, {
-      global: { plugins: [router] },
+      global: { plugins: [router, createPinia()] },
     });
 
     const text = wrapper.text();
@@ -44,7 +45,7 @@ describe("WikiView", () => {
     await router.isReady();
 
     const wrapper = mount(WikiView, {
-      global: { plugins: [router] },
+      global: { plugins: [router, createPinia()] },
     });
 
     const text = wrapper.text();
@@ -61,7 +62,7 @@ describe("WikiView", () => {
     await router.isReady();
 
     const wrapper = mount(WikiView, {
-      global: { plugins: [router] },
+      global: { plugins: [router, createPinia()] },
     });
 
     const text = wrapper.text();

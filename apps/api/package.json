@@ -3,15 +3,22 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "prisma generate && tsc -p tsconfig.build.json",
     "dev": "vpx --watch src/main.ts",
     "start": "node dist/main.js",
-    "test": "vp test run"
+    "test": "vp test run",
+    "prisma:generate": "prisma generate",
+    "prisma:push": "prisma db push",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:seed": "vpx prisma/seed.ts"
   },
   "dependencies": {
     "@nestjs/common": "catalog:",
     "@nestjs/core": "catalog:",
     "@nestjs/platform-express": "catalog:",
+    "@nestjs/schedule": "catalog:",
+    "@prisma/client": "catalog:",
+    "clashofclans.js": "catalog:",
     "cookie-parser": "catalog:",
     "reflect-metadata": "catalog:",
     "rxjs": "catalog:"
@@ -20,6 +27,7 @@
     "@types/cookie-parser": "catalog:",
     "@types/express": "catalog:",
     "@types/node": "catalog:",
+    "prisma": "catalog:",
     "typescript": "catalog:",
     "vite-plus": "catalog:"
   },

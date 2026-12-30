@@ -1,0 +1,119 @@
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { BootstrapSeedService } from "../src/prisma/bootstrap-seed.service";
+import { PrismaService } from "../src/prisma/prisma.service";
+import { SEED_CLANS, SEED_FAMILY_CLANS, SEED_WIKI_PAGES } from "../src/prisma/seed-data";
+
+describe("BootstrapSeedService", () => {
+  const originalAutoSeed = process.env.PRISMA_AUTO_SEED;
+
+  afterEach(() => {
+    if (originalAutoSeed === undefined) {
+      delete process.env.PRISMA_AUTO_SEED;
+    } else {
+      process.env.PRISMA_AUTO_SEED = originalAutoSeed;
+    }
+    vi.restoreAllMocks();
+  });
+
+  it("does nothing on bootstrap when PRISMA_AUTO_SEED is not true", async () => {
+    delete process.env.PRISMA_AUTO_SEED;
+    const prisma = new PrismaService();
+    const lockSpy = vi.spyOn(prisma, "$executeRaw").mockResolvedValue(1);
+    const service = new BootstrapSeedService(prisma);
+
+    await service.onApplicationBootstrap();
+
+    expect(lockSpy).not.toHaveBeenCalled();
+  });
+
+  it("seeds all clans, family clans, and wiki pages when tables are empty", async () => {
+    process.env.PRISMA_AUTO_SEED = "true";
+    const now = new Date("2026-12-30T12:00:00.000Z");
+    const prisma = new PrismaService();
+    const lockSpy = vi.spyOn(prisma, "$executeRaw").mockResolvedValue(1);
+    vi.spyOn(prisma.clan, "count").mockResolvedValue(0);
+    vi.spyOn(prisma.familyClan, "count").mockResolvedValue(0);
+    vi.spyOn(prisma.wikiPage, "count").mockResolvedValue(0);
+
+    const clanCreateSpy = vi.spyOn(prisma.clan, "create").mockResolvedValue({
+      id: "clan-1",
+      slug: "reddit-argon",
+      name: "Reddit Argon",
+      tag: "#2CVLP0P0",
+      category: "COMPETITIVE_WAR",
+      leader: "Lavi",
+      members: 44,
+      clanLevel: null,
+      warLeague: null,
+      badgeUrl: null,
+      status: "contact",
+      hasFamily: false,
+      notes: "",
+      socials: [],
+      sortOrder: 0,
+      lastCocSyncAt: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const familyCreateSpy = vi.spyOn(prisma.familyClan, "create").mockResolvedValue({
+      id: "family-1",
+      slug: "senators-clan",
+      homeClanId: "clan-1",
+      homeClanName: "Centuriates",
+      name: "Senators Clan",
+      tag: "#RRJ0JUC",
+      members: 45,
+      clanLevel: null,
+      contact: "Mr. Mac",
+      notes: "",
+      sortOrder: 0,
+      lastCocSyncAt: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const wikiCreateSpy = vi.spyOn(prisma.wikiPage, "create").mockResolvedValue({
+      id: "wiki-1",
+      slug: "rules",
+      redditSlug: "official_reddit_clan_system",
+      title: "Official Clan System & Rules",
+      eyebrow: "r/RedditClanSystem Wiki",
+      markdown: "",
+      revisedBy: "clashingdofd",
+      lastRevisedAt: now,
+      pendingSync: false,
+      lastSyncedAt: null,
+      lastSyncRevision: null,
+      sortOrder: 0,
+      updatedAt: now,
+    });
+
+    const service = new BootstrapSeedService(prisma);
+    await service.onApplicationBootstrap();
+
+    expect(lockSpy).toHaveBeenCalledTimes(2);
+    expect(clanCreateSpy).toHaveBeenCalledTimes(SEED_CLANS.length);
+    expect(familyCreateSpy).toHaveBeenCalledTimes(SEED_FAMILY_CLANS.length);
+    expect(wikiCreateSpy).toHaveBeenCalledTimes(SEED_WIKI_PAGES.length);
+  });
+
+  it("skips seeding when data is already present", async () => {
+    const prisma = new PrismaService();
+    const lockSpy = vi.spyOn(prisma, "$executeRaw").mockResolvedValue(1);
+    vi.spyOn(prisma.clan, "count").mockResolvedValue(52);
+    vi.spyOn(prisma.wikiPage, "count").mockResolvedValue(3);
+    const clanCreateSpy = vi.spyOn(prisma.clan, "create");
+    const familyCreateSpy = vi.spyOn(prisma.familyClan, "create");
+    const wikiCreateSpy = vi.spyOn(prisma.wikiPage, "create");
+
+    const service = new BootstrapSeedService(prisma);
+    const result = await service.seedIfEmpty();
+
+    expect(result).toEqual({ clansSeeded: 0, familyClansSeeded: 0, wikiPagesSeeded: 0 });
+    expect(lockSpy).toHaveBeenCalledTimes(2);
+    expect(clanCreateSpy).not.toHaveBeenCalled();
+    expect(familyCreateSpy).not.toHaveBeenCalled();
+    expect(wikiCreateSpy).not.toHaveBeenCalled();
+  });
+});

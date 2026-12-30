@@ -1,0 +1,98 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ClanCategory {
+  TOURNAMENT
+  COMPETITIVE_WAR
+  SOCIAL
+  CLAN_FOCUSED
+  WAR_FARM
+}
+
+enum RecruitmentStatus {
+  open
+  contact
+  closed
+}
+
+model Clan {
+  id            String            @id @default(cuid())
+  slug          String            @unique
+  name          String
+  tag           String
+  category      ClanCategory
+  leader        String
+  members       Int               @default(0)
+  clanLevel     Int?
+  warLeague     String?
+  badgeUrl      String?
+  status        RecruitmentStatus @default(contact)
+  hasFamily     Boolean           @default(false)
+  notes         String            @default("")
+  socials       Json              @default("[]")
+  sortOrder     Int               @default(0)
+  lastCocSyncAt DateTime?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  familyClans FamilyClan[]
+
+  @@index([tag])
+  @@index([category, sortOrder])
+}
+
+model FamilyClan {
+  id            String    @id @default(cuid())
+  slug          String    @unique
+  homeClanId    String?
+  homeClan      Clan?     @relation(fields: [homeClanId], references: [id], onDelete: SetNull)
+  homeClanName  String
+  name          String
+  tag           String
+  members       Int       @default(0)
+  clanLevel     Int?
+  contact       String
+  notes         String    @default("")
+  sortOrder     Int       @default(0)
+  lastCocSyncAt DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([tag])
+  @@index([homeClanId])
+}
+
+model WikiPage {
+  id               String    @id @default(cuid())
+  slug             String    @unique
+  redditSlug       String
+  title            String
+  eyebrow          String
+  markdown         String
+  revisedBy        String
+  lastRevisedAt    DateTime
+  pendingSync      Boolean   @default(false)
+  lastSyncedAt     DateTime?
+  lastSyncRevision String?
+  sortOrder        Int       @default(0)
+  updatedAt        DateTime  @updatedAt
+}
+
+model SyncRun {
+  id           String   @id @default(cuid())
+  kind         String
+  status       String
+  summary      String
+  error        String?
+  itemsUpdated Int      @default(0)
+  revision     String?
+  createdAt    DateTime @default(now())
+
+  @@index([kind, createdAt])
+}

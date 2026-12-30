@@ -1,13 +1,19 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { RouterLink, useRoute } from "vue-router";
 import { AlertTriangle, ArrowLeft, ArrowRight, ChevronDown, ExternalLink } from "lucide-vue-next";
 import StatusPill from "@/components/ui/StatusPill.vue";
 import { WIKI_PAGES } from "@/data/wikiPages";
 import type { WikiPage } from "@/data/wikiPages";
+import { useWikiStore } from "@/stores/wiki";
 
 const route = useRoute();
+const wikiStore = useWikiStore();
 const mobileNavOpen = ref(false);
+
+onMounted(() => {
+  void wikiStore.fetchPages();
+});
 
 const currentSlug = computed(() => {
   const param = route.params.page;
@@ -20,6 +26,15 @@ const currentIndex = computed(() => {
 });
 
 const activePage = computed<WikiPage>(() => WIKI_PAGES[currentIndex.value] ?? WIKI_PAGES[0]!);
+const dbActivePage = computed(
+  () => wikiStore.pages.find((page) => page.slug === activePage.value.slug) ?? null,
+);
+const displayedLastRevised = computed(() =>
+  dbActivePage.value ? dbActivePage.value.lastRevisedAt.slice(0, 10) : activePage.value.lastRevised,
+);
+const displayedRevisedBy = computed(
+  () => dbActivePage.value?.revisedBy ?? activePage.value.revisedBy,
+);
 const prevPage = computed(() =>
   currentIndex.value > 0 ? WIKI_PAGES[currentIndex.value - 1] : null,
 );
@@ -338,7 +353,7 @@ const nextPage = computed(() =>
         <footer class="wiki-footer">
           <div class="wiki-revision-row">
             <span class="mono-label">
-              Last revised {{ activePage.lastRevised }} · by {{ activePage.revisedBy }}
+              Last revised {{ displayedLastRevised }} · by {{ displayedRevisedBy }}
             </span>
             <a
               :href="activePage.sourceUrl"

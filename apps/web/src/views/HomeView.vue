@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { onMounted } from "vue";
 import { RouterLink } from "vue-router";
 import { ArrowRight, ExternalLink, ShieldCheck } from "lucide-vue-next";
 import RcsShield from "@/components/ui/RcsShield.vue";
@@ -8,6 +9,10 @@ import { RCS_DISCORD_URL } from "@/constants/links";
 
 const clansStore = useClansStore();
 const DISCORD_URL = RCS_DISCORD_URL;
+
+onMounted(() => {
+  void clansStore.fetchDirectory();
+});
 
 const HOW_IT_WORKS = [
   {

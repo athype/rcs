@@ -12,12 +12,16 @@ catalog:
   "@nestjs/common": ^12.7.6
   "@nestjs/core": ^12.7.6
   "@nestjs/platform-express": ^12.7.6
+  "@nestjs/schedule": ^12.0.5
+  "@prisma/client": ^6.19.3
   "@radix-ui/colors": ^3.0.0
   "@types/cookie-parser": ^1.4.10
   "@types/express": ^5.0.6
   "@types/node": ^26.6.5
+  clashofclans.js: ^5.1.22
   cookie-parser: ^1.4.7
   lucide-vue-next: ^1.0.0
+  prisma: ^6.19.3
   reflect-metadata: ^0.2.2
   rxjs: ^7.8.2
   typescript: ^7.0.2
@@ -25,3 +29,7 @@ catalog:
   vite-plus: 1.11.1
 overrides:
   vite@*: "catalog:"
+allowBuilds:
+  "@prisma/client": true
+  "@prisma/engines": true
+  prisma: true

@@ -10,8 +10,44 @@ export type ClanCategory =
   | "Clan Focused"
   | "War Farm";
 
+export interface ClanSocialLink {
+  label: string;
+  href: string;
+}
+
 export interface ClanSummary {
   id: string;
+  slug: string;
+  name: string;
+  tag: string;
+  category: ClanCategory;
+  leader: string;
+  members: number;
+  clanLevel: number | null;
+  warLeague: string | null;
+  badgeUrl: string | null;
+  status: RecruitmentStatus;
+  hasFamily: boolean;
+  notes: string;
+  socials: Array<ClanSocialLink>;
+  lastCocSyncAt: string | null;
+}
+
+export interface FamilyClan {
+  id: string;
+  slug: string;
+  homeClanId: string | null;
+  homeClan: string;
+  name: string;
+  tag: string;
+  members: number;
+  clanLevel: number | null;
+  contact: string;
+  notes: string;
+  lastCocSyncAt: string | null;
+}
+
+export interface ClanMutationPayload {
   name: string;
   tag: string;
   category: ClanCategory;
@@ -20,11 +56,10 @@ export interface ClanSummary {
   status: RecruitmentStatus;
   hasFamily: boolean;
   notes: string;
-  discordUrl?: string;
+  socials: Array<ClanSocialLink>;
 }
 
-export interface FamilyClan {
-  id: string;
+export interface FamilyClanMutationPayload {
   homeClan: string;
   name: string;
   tag: string;
@@ -61,101 +96,222 @@ export const CLAN_CATEGORIES: Array<CategoryMeta> = [
   },
 ];
 
-const INITIAL_CLANS: Array<ClanSummary> = [
+const API_BASE = "/api";
+
+function parseSocials(raw: unknown): Array<ClanSocialLink> {
+  if (!Array.isArray(raw)) {
+    return [];
+  }
+  const rawItems: Array<unknown> = raw;
+  const items: Array<ClanSocialLink> = [];
+  for (const item of rawItems) {
+    if (
+      typeof item === "object" &&
+      item !== null &&
+      "label" in item &&
+      typeof item.label === "string" &&
+      "href" in item &&
+      typeof item.href === "string"
+    ) {
+      items.push({ label: item.label, href: item.href });
+    }
+  }
+  return items;
+}
+
+function isClanCategory(value: unknown): value is ClanCategory {
+  return (
+    value === "Tournament" ||
+    value === "Competitive War" ||
+    value === "Social" ||
+    value === "Clan Focused" ||
+    value === "War Farm"
+  );
+}
+
+function isRecruitmentStatus(value: unknown): value is RecruitmentStatus {
+  return value === "open" || value === "contact" || value === "closed";
+}
+
+function parseClan(raw: unknown): ClanSummary | null {
+  if (typeof raw !== "object" || raw === null) {
+    return null;
+  }
+  if (
+    !("id" in raw) ||
+    typeof raw.id !== "string" ||
+    !("name" in raw) ||
+    typeof raw.name !== "string" ||
+    !("tag" in raw) ||
+    typeof raw.tag !== "string" ||
+    !("category" in raw) ||
+    !isClanCategory(raw.category) ||
+    !("leader" in raw) ||
+    typeof raw.leader !== "string" ||
+    !("members" in raw) ||
+    typeof raw.members !== "number" ||
+    !("status" in raw) ||
+    !isRecruitmentStatus(raw.status)
+  ) {
+    return null;
+  }
+
+  return {
+    id: raw.id,
+    slug: "slug" in raw && typeof raw.slug === "string" ? raw.slug : raw.id,
+    name: raw.name,
+    tag: raw.tag,
+    category: raw.category,
+    leader: raw.leader,
+    members: raw.members,
+    clanLevel: "clanLevel" in raw && typeof raw.clanLevel === "number" ? raw.clanLevel : null,
+    warLeague: "warLeague" in raw && typeof raw.warLeague === "string" ? raw.warLeague : null,
+    badgeUrl: "badgeUrl" in raw && typeof raw.badgeUrl === "string" ? raw.badgeUrl : null,
+    status: raw.status,
+    hasFamily: "hasFamily" in raw && typeof raw.hasFamily === "boolean" ? raw.hasFamily : false,
+    notes: "notes" in raw && typeof raw.notes === "string" ? raw.notes : "",
+    socials: "socials" in raw ? parseSocials(raw.socials) : [],
+    lastCocSyncAt:
+      "lastCocSyncAt" in raw && typeof raw.lastCocSyncAt === "string" ? raw.lastCocSyncAt : null,
+  };
+}
+
+function parseFamilyClan(raw: unknown): FamilyClan | null {
+  if (typeof raw !== "object" || raw === null) {
+    return null;
+  }
+  if (
+    !("id" in raw) ||
+    typeof raw.id !== "string" ||
+    !("homeClan" in raw) ||
+    typeof raw.homeClan !== "string" ||
+    !("name" in raw) ||
+    typeof raw.name !== "string" ||
+    !("tag" in raw) ||
+    typeof raw.tag !== "string" ||
+    !("members" in raw) ||
+    typeof raw.members !== "number" ||
+    !("contact" in raw) ||
+    typeof raw.contact !== "string"
+  ) {
+    return null;
+  }
+
+  return {
+    id: raw.id,
+    slug: "slug" in raw && typeof raw.slug === "string" ? raw.slug : raw.id,
+    homeClanId: "homeClanId" in raw && typeof raw.homeClanId === "string" ? raw.homeClanId : null,
+    homeClan: raw.homeClan,
+    name: raw.name,
+    tag: raw.tag,
+    members: raw.members,
+    clanLevel: "clanLevel" in raw && typeof raw.clanLevel === "number" ? raw.clanLevel : null,
+    contact: raw.contact,
+    notes: "notes" in raw && typeof raw.notes === "string" ? raw.notes : "",
+    lastCocSyncAt:
+      "lastCocSyncAt" in raw && typeof raw.lastCocSyncAt === "string" ? raw.lastCocSyncAt : null,
+  };
+}
+
+async function readErrorMessage(response: Response, fallback: string): Promise<string> {
+  try {
+    const data: unknown = await response.json();
+    if (typeof data === "object" && data !== null && "message" in data) {
+      if (typeof data.message === "string") {
+        return data.message;
+      }
+      if (Array.isArray(data.message)) {
+        return data.message.join(", ");
+      }
+    }
+  } catch {
+    return fallback;
+  }
+  return fallback;
+}
+
+export function buildInGameClanUrl(tag: string): string {
+  const bare = tag.trim().toUpperCase().replace(/^#+/, "");
+  return `https://link.clashofclans.com/en?action=OpenClanProfile&tag=${encodeURIComponent(bare)}`;
+}
+
+const FALLBACK_CLANS: Array<ClanSummary> = [
   {
-    id: "reddit-alpha",
-    name: "Reddit Alpha",
-    tag: "#2ABC1234",
-    category: "Tournament",
-    leader: "u/alpha_lead",
-    members: 48,
-    status: "open",
-    hasFamily: true,
-    notes: "Sample scaffold entry. TH15+ competitive roster with weekly friendly wars.",
-    discordUrl: "https://discord.gg/rcs",
-  },
-  {
-    id: "reddit-bravo",
-    name: "Reddit Bravo",
-    tag: "#9DEF5678",
+    id: "fallback-argon",
+    slug: "reddit-argon",
+    name: "Reddit Argon",
+    tag: "#2CVLP0P0",
     category: "Competitive War",
-    leader: "u/bravo_lead",
-    members: 46,
+    leader: "Lavi",
+    members: 44,
+    clanLevel: null,
+    warLeague: null,
+    badgeUrl: null,
+    status: "contact",
+    hasFamily: false,
+    notes: "Required: TH12: 50/50/20 TH13: 65/65/40 TH14: 70/70/50/20.",
+    socials: [{ label: "Subreddit", href: "https://www.reddit.com/r/redditargon" }],
+    lastCocSyncAt: null,
+  },
+  {
+    id: "fallback-zen",
+    slug: "reddit-zen",
+    name: "Reddit Zen",
+    tag: "#22J8ULLL",
+    category: "Competitive War",
+    leader: "Knight",
+    members: 45,
+    clanLevel: null,
+    warLeague: null,
+    badgeUrl: null,
     status: "contact",
     hasFamily: true,
-    notes: "Sample scaffold entry. Back-to-back wars, Discord required for war planning.",
-    discordUrl: "https://discord.gg/rcs",
+    notes: "Max and Top performing TH16s only. Apply on Discord.",
+    socials: [{ label: "Subreddit", href: "https://www.reddit.com/r/ClanZen" }],
+    lastCocSyncAt: null,
   },
   {
-    id: "reddit-charlie",
-    name: "Reddit Charlie",
-    tag: "#8GHI9012",
-    category: "Social",
-    leader: "u/charlie_lead",
-    members: 50,
-    status: "closed",
-    hasFamily: false,
-    notes: "Sample scaffold entry. Currently full; check back after next CWL season.",
-  },
-  {
-    id: "reddit-delta",
-    name: "Reddit Delta",
-    tag: "#7JKL3456",
-    category: "Clan Focused",
-    leader: "u/delta_lead",
-    members: 42,
+    id: "fallback-lethal",
+    slug: "lethal-demise",
+    name: "Lethal Demise",
+    tag: "#9QJJU9J8",
+    category: "Competitive War",
+    leader: "MyDanes",
+    members: 47,
+    clanLevel: null,
+    warLeague: null,
+    badgeUrl: null,
     status: "open",
-    hasFamily: false,
-    notes: "Sample scaffold entry. Capital Peak maxing focus with relaxed optional wars.",
-    discordUrl: "https://discord.gg/rcs",
-  },
-  {
-    id: "reddit-echo",
-    name: "Reddit Echo",
-    tag: "#6MNO7890",
-    category: "War Farm",
-    leader: "u/echo_lead",
-    members: 49,
-    status: "contact",
     hasFamily: true,
-    notes: "Sample scaffold entry. Synced FWA war spins; contact leadership before joining.",
+    notes: "Accepting TH15+. Recently coming off a 115 win streak.",
+    socials: [],
+    lastCocSyncAt: null,
   },
 ];
 
-const INITIAL_FAMILY_CLANS: Array<FamilyClan> = [
+const FALLBACK_FAMILY_CLANS: Array<FamilyClan> = [
   {
-    id: "alpha-mini",
-    homeClan: "Reddit Alpha",
-    name: "Alpha Academy",
-    tag: "#2XYZ1111",
-    members: 38,
-    contact: "u/alpha_mini",
-    notes: "Sample scaffold entry. Feeder and CWL overflow roster for Reddit Alpha.",
-  },
-  {
-    id: "bravo-cwl",
-    homeClan: "Reddit Bravo",
-    name: "Bravo Reserves",
-    tag: "#9XYZ2222",
-    members: 31,
-    contact: "u/bravo_lead",
-    notes: "Sample scaffold entry. Hero-down war clan and secondary CWL group.",
-  },
-  {
-    id: "echo-2",
-    homeClan: "Reddit Echo",
-    name: "Echo Farm II",
-    tag: "#6XYZ3333",
-    members: 44,
-    contact: "u/echo_lead",
-    notes: "Sample scaffold entry. Secondary synced war-farming clan.",
+    id: "fallback-zen-dynasty",
+    slug: "zen-dynasty",
+    homeClanId: "fallback-zen",
+    homeClan: "Reddit Zen",
+    name: "Zen Dynasty",
+    tag: "#2QLL9LOJO",
+    members: 39,
+    clanLevel: null,
+    contact: "Knight",
+    notes: "Progressing TH16s. Apply on Discord.",
+    lastCocSyncAt: null,
   },
 ];
 
 export const useClansStore = defineStore("clans", () => {
-  const clans = ref<Array<ClanSummary>>(INITIAL_CLANS);
-  const familyClans = ref<Array<FamilyClan>>(INITIAL_FAMILY_CLANS);
-  const lastUpdated = ref("2026-12-29");
+  const clans = ref<Array<ClanSummary>>(FALLBACK_CLANS);
+  const familyClans = ref<Array<FamilyClan>>(FALLBACK_FAMILY_CLANS);
+  const lastUpdated = ref("2026-11-08");
+  const loading = ref(false);
+  const loaded = ref(false);
+  const error = ref<string | null>(null);
 
   const verifiedCount = computed(() => clans.value.length);
   const categoryCount = computed(() => CLAN_CATEGORIES.length);
@@ -176,15 +332,164 @@ export const useClansStore = defineStore("clans", () => {
     return counts;
   });
 
+  async function fetchDirectory(force = false): Promise<void> {
+    if (loaded.value && !force) {
+      return;
+    }
+    loading.value = true;
+    error.value = null;
+    try {
+      const response = await fetch(`${API_BASE}/clans`, { credentials: "include" });
+      if (!response.ok) {
+        error.value = await readErrorMessage(response, "Unable to load clan directory from API.");
+        return;
+      }
+      const data: unknown = await response.json();
+      if (typeof data === "object" && data !== null) {
+        if ("clans" in data && Array.isArray(data.clans)) {
+          clans.value = data.clans
+            .map(parseClan)
+            .filter((item): item is ClanSummary => item !== null);
+        }
+        if ("familyClans" in data && Array.isArray(data.familyClans)) {
+          familyClans.value = data.familyClans
+            .map(parseFamilyClan)
+            .filter((item): item is FamilyClan => item !== null);
+        }
+        if ("lastUpdated" in data && typeof data.lastUpdated === "string") {
+          lastUpdated.value = data.lastUpdated;
+        }
+        loaded.value = true;
+      }
+    } catch {
+      error.value = "API unreachable — showing cached directory snapshot.";
+    } finally {
+      loading.value = false;
+    }
+  }
+
+  async function createClan(payload: ClanMutationPayload): Promise<ClanSummary> {
+    const response = await fetch(`${API_BASE}/admin/clans`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok) {
+      throw new Error(await readErrorMessage(response, "Failed to create clan."));
+    }
+    const created = parseClan(await response.json());
+    if (!created) {
+      throw new Error("Invalid clan response from API.");
+    }
+    clans.value.push(created);
+    return created;
+  }
+
+  async function updateClan(id: string, patch: Partial<ClanMutationPayload>): Promise<ClanSummary> {
+    const response = await fetch(`${API_BASE}/admin/clans/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(patch),
+    });
+    if (!response.ok) {
+      throw new Error(await readErrorMessage(response, "Failed to update clan."));
+    }
+    const updated = parseClan(await response.json());
+    if (!updated) {
+      throw new Error("Invalid clan response from API.");
+    }
+    const idx = clans.value.findIndex((item) => item.id === id);
+    if (idx >= 0) {
+      clans.value[idx] = updated;
+    }
+    return updated;
+  }
+
+  async function deleteClan(id: string): Promise<void> {
+    const response = await fetch(`${API_BASE}/admin/clans/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+      credentials: "include",
+    });
+    if (!response.ok) {
+      throw new Error(await readErrorMessage(response, "Failed to delete clan."));
+    }
+    clans.value = clans.value.filter((item) => item.id !== id);
+  }
+
+  async function createFamilyClan(payload: FamilyClanMutationPayload): Promise<FamilyClan> {
+    const response = await fetch(`${API_BASE}/admin/family-clans`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok) {
+      throw new Error(await readErrorMessage(response, "Failed to create family clan."));
+    }
+    const created = parseFamilyClan(await response.json());
+    if (!created) {
+      throw new Error("Invalid family clan response from API.");
+    }
+    familyClans.value.push(created);
+    return created;
+  }
+
+  async function updateFamilyClan(
+    id: string,
+    patch: Partial<FamilyClanMutationPayload>,
+  ): Promise<FamilyClan> {
+    const response = await fetch(`${API_BASE}/admin/family-clans/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(patch),
+    });
+    if (!response.ok) {
+      throw new Error(await readErrorMessage(response, "Failed to update family clan."));
+    }
+    const updated = parseFamilyClan(await response.json());
+    if (!updated) {
+      throw new Error("Invalid family clan response from API.");
+    }
+    const idx = familyClans.value.findIndex((item) => item.id === id);
+    if (idx >= 0) {
+      familyClans.value[idx] = updated;
+    }
+    return updated;
+  }
+
+  async function deleteFamilyClan(id: string): Promise<void> {
+    const response = await fetch(`${API_BASE}/admin/family-clans/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+      credentials: "include",
+    });
+    if (!response.ok) {
+      throw new Error(await readErrorMessage(response, "Failed to delete family clan."));
+    }
+    familyClans.value = familyClans.value.filter((item) => item.id !== id);
+  }
+
   return {
     clans,
     familyClans,
     lastUpdated,
+    loading,
+    loaded,
+    error,
     categories: CLAN_CATEGORIES,
     verifiedCount,
     categoryCount,
     familyClanCount,
     openCount,
     countByCategory,
+    fetchDirectory,
+    createClan,
+    updateClan,
+    deleteClan,
+    createFamilyClan,
+    updateFamilyClan,
+    deleteFamilyClan,
   };
 });
