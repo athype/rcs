@@ -1,5 +1,5 @@
 import { BadRequestException, Inject, Injectable, NotFoundException } from "@nestjs/common";
-import type { Prisma, WikiPage } from "@prisma/client";
+import type { WikiPage, WikiRevision } from "@prisma/client";
 import { PrismaService } from "../prisma/prisma.service";
 
 export interface WikiPageDto {
@@ -23,6 +23,24 @@ export interface UpdateWikiPageInput {
   markdown?: string;
 }
 
+export interface WikiRevisionSummaryDto {
+  id: string;
+  title: string;
+  eyebrow: string;
+  revisedBy: string;
+  lastRevisedAt: string;
+  createdAt: string;
+}
+
+export interface WikiRevisionDto extends WikiRevisionSummaryDto {
+  markdown: string;
+}
+
+type WikiRevisionSummaryRow = Pick<
+  WikiRevision,
+  "id" | "title" | "eyebrow" | "revisedBy" | "lastRevisedAt" | "createdAt"
+>;
+
 function toWikiPageDto(page: WikiPage): WikiPageDto {
   return {
     id: page.id,
@@ -37,6 +55,24 @@ function toWikiPageDto(page: WikiPage): WikiPageDto {
     lastSyncedAt: page.lastSyncedAt ? page.lastSyncedAt.toISOString() : null,
     lastSyncRevision: page.lastSyncRevision,
     updatedAt: page.updatedAt.toISOString(),
+  };
+}
+
+function toWikiRevisionSummaryDto(revision: WikiRevisionSummaryRow): WikiRevisionSummaryDto {
+  return {
+    id: revision.id,
+    title: revision.title,
+    eyebrow: revision.eyebrow,
+    revisedBy: revision.revisedBy,
+    lastRevisedAt: revision.lastRevisedAt.toISOString(),
+    createdAt: revision.createdAt.toISOString(),
+  };
+}
+
+function toWikiRevisionDto(revision: WikiRevision): WikiRevisionDto {
+  return {
+    ...toWikiRevisionSummaryDto(revision),
+    markdown: revision.markdown,
   };
 }
 
@@ -96,23 +132,106 @@ export class WikiService {
     if (!existing) {
       throw new NotFoundException(`Wiki page not found: ${slug}`);
     }
-    const data: Prisma.WikiPageUpdateInput = {
-      revisedBy,
-      lastRevisedAt: new Date(),
-      pendingSync: true,
-    };
-    if (input.title !== undefined) {
-      data.title = input.title;
+
+    const now = new Date();
+    const nextTitle = input.title ?? existing.title;
+    const nextEyebrow = input.eyebrow ?? existing.eyebrow;
+    const nextMarkdown = input.markdown ?? existing.markdown;
+    const existingRevision = await this.prisma.wikiRevision.findFirst({
+      where: { wikiPageId: existing.id },
+    });
+
+    // Snapshot the pre-edit state the first time a page gets revision history.
+    if (!existingRevision) {
+      await this.prisma.wikiRevision.create({
+        data: {
+          wikiPageId: existing.id,
+          title: existing.title,
+          eyebrow: existing.eyebrow,
+          markdown: existing.markdown,
+          revisedBy: existing.revisedBy,
+          lastRevisedAt: existing.lastRevisedAt,
+        },
+      });
     }
-    if (input.eyebrow !== undefined) {
-      data.eyebrow = input.eyebrow;
-    }
-    if (input.markdown !== undefined) {
-      data.markdown = input.markdown;
-    }
+
     const updated = await this.prisma.wikiPage.update({
       where: { slug },
-      data,
+      data: {
+        title: nextTitle,
+        eyebrow: nextEyebrow,
+        markdown: nextMarkdown,
+        revisedBy,
+        lastRevisedAt: now,
+        pendingSync: true,
+        revisions: {
+          create: {
+            title: nextTitle,
+            eyebrow: nextEyebrow,
+            markdown: nextMarkdown,
+            revisedBy,
+            lastRevisedAt: now,
+          },
+        },
+      },
+    });
+    return toWikiPageDto(updated);
+  }
+
+  async listRevisions(slug: string): Promise<{ revisions: Array<WikiRevisionSummaryDto> }> {
+    const page = await this.prisma.wikiPage.findUnique({ where: { slug } });
+    if (!page) {
+      throw new NotFoundException(`Wiki page not found: ${slug}`);
+    }
+    const revisions = await this.prisma.wikiRevision.findMany({
+      where: { wikiPageId: page.id },
+      orderBy: [{ lastRevisedAt: "desc" }, { createdAt: "desc" }],
+    });
+    return { revisions: revisions.map(toWikiRevisionSummaryDto) };
+  }
+
+  async getRevision(slug: string, revisionId: string): Promise<WikiRevisionDto> {
+    const revision = await this.prisma.wikiRevision.findFirst({
+      where: { id: revisionId, wikiPage: { slug } },
+    });
+    if (!revision) {
+      throw new NotFoundException(`Wiki revision not found: ${revisionId}`);
+    }
+    return toWikiRevisionDto(revision);
+  }
+
+  async restoreRevision(slug: string, revisionId: string, revisedBy: string): Promise<WikiPageDto> {
+    const existing = await this.prisma.wikiPage.findUnique({ where: { slug } });
+    if (!existing) {
+      throw new NotFoundException(`Wiki page not found: ${slug}`);
+    }
+    const revision = await this.prisma.wikiRevision.findFirst({
+      where: { id: revisionId, wikiPageId: existing.id },
+    });
+    if (!revision) {
+      throw new NotFoundException(`Wiki revision not found: ${revisionId}`);
+    }
+
+    const now = new Date();
+    const updated = await this.prisma.wikiPage.update({
+      where: { slug },
+      data: {
+        title: revision.title,
+        eyebrow: revision.eyebrow,
+        markdown: revision.markdown,
+        revisedBy,
+        lastRevisedAt: now,
+        pendingSync: true,
+        revisions: {
+          create: {
+            title: revision.title,
+            eyebrow: revision.eyebrow,
+            markdown: revision.markdown,
+            revisedBy,
+            lastRevisedAt: now,
+          },
+        },
+      },
     });
     return toWikiPageDto(updated);
   }

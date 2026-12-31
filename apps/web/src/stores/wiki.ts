@@ -15,6 +15,19 @@ export interface WikiPageRecord {
   lastSyncRevision: string | null;
 }
 
+export interface WikiRevisionSummary {
+  id: string;
+  title: string;
+  eyebrow: string;
+  revisedBy: string;
+  lastRevisedAt: string;
+  createdAt: string;
+}
+
+export interface WikiRevisionRecord extends WikiRevisionSummary {
+  markdown: string;
+}
+
 const API_BASE = "/api";
 
 function parseWikiPage(raw: unknown): WikiPageRecord | null {
@@ -59,6 +72,51 @@ function parseWikiPage(raw: unknown): WikiPageRecord | null {
   };
 }
 
+function parseRevisionSummary(raw: unknown): WikiRevisionSummary | null {
+  if (typeof raw !== "object" || raw === null) {
+    return null;
+  }
+  if (
+    !("id" in raw) ||
+    typeof raw.id !== "string" ||
+    !("title" in raw) ||
+    typeof raw.title !== "string" ||
+    !("eyebrow" in raw) ||
+    typeof raw.eyebrow !== "string" ||
+    !("revisedBy" in raw) ||
+    typeof raw.revisedBy !== "string" ||
+    !("lastRevisedAt" in raw) ||
+    typeof raw.lastRevisedAt !== "string" ||
+    !("createdAt" in raw) ||
+    typeof raw.createdAt !== "string"
+  ) {
+    return null;
+  }
+
+  return {
+    id: raw.id,
+    title: raw.title,
+    eyebrow: raw.eyebrow,
+    revisedBy: raw.revisedBy,
+    lastRevisedAt: raw.lastRevisedAt,
+    createdAt: raw.createdAt,
+  };
+}
+
+function parseRevisionRecord(raw: unknown): WikiRevisionRecord | null {
+  const summary = parseRevisionSummary(raw);
+  if (
+    !summary ||
+    typeof raw !== "object" ||
+    raw === null ||
+    !("markdown" in raw) ||
+    typeof raw.markdown !== "string"
+  ) {
+    return null;
+  }
+  return { ...summary, markdown: raw.markdown };
+}
+
 async function readError(response: Response, fallback: string): Promise<string> {
   try {
     const data: unknown = await response.json();
@@ -74,6 +132,42 @@ async function readError(response: Response, fallback: string): Promise<string> 
     return fallback;
   }
   return fallback;
+}
+
+async function fetchRevisions(slug: string): Promise<Array<WikiRevisionSummary>> {
+  const response = await fetch(`${API_BASE}/admin/wiki/${encodeURIComponent(slug)}/revisions`, {
+    credentials: "include",
+  });
+  if (!response.ok) {
+    throw new Error(await readError(response, "Unable to load wiki revision history."));
+  }
+  const data: unknown = await response.json();
+  if (
+    typeof data === "object" &&
+    data !== null &&
+    "revisions" in data &&
+    Array.isArray(data.revisions)
+  ) {
+    return data.revisions
+      .map(parseRevisionSummary)
+      .filter((item): item is WikiRevisionSummary => item !== null);
+  }
+  throw new Error("Invalid wiki revisions response from API.");
+}
+
+async function fetchRevision(slug: string, revisionId: string): Promise<WikiRevisionRecord> {
+  const response = await fetch(
+    `${API_BASE}/admin/wiki/${encodeURIComponent(slug)}/revisions/${encodeURIComponent(revisionId)}`,
+    { credentials: "include" },
+  );
+  if (!response.ok) {
+    throw new Error(await readError(response, "Unable to load wiki revision."));
+  }
+  const revision = parseRevisionRecord(await response.json());
+  if (!revision) {
+    throw new Error("Invalid wiki revision response from API.");
+  }
+  return revision;
 }
 
 export const useWikiStore = defineStore("wiki", () => {
@@ -137,6 +231,28 @@ export const useWikiStore = defineStore("wiki", () => {
     return updated;
   }
 
+  async function restoreRevision(slug: string, revisionId: string): Promise<WikiPageRecord> {
+    const response = await fetch(
+      `${API_BASE}/admin/wiki/${encodeURIComponent(slug)}/revisions/${encodeURIComponent(revisionId)}/restore`,
+      {
+        method: "POST",
+        credentials: "include",
+      },
+    );
+    if (!response.ok) {
+      throw new Error(await readError(response, "Failed to restore wiki revision."));
+    }
+    const updated = parseWikiPage(await response.json());
+    if (!updated) {
+      throw new Error("Invalid wiki page response from API.");
+    }
+    const idx = pages.value.findIndex((item) => item.slug === slug);
+    if (idx >= 0) {
+      pages.value[idx] = updated;
+    }
+    return updated;
+  }
+
   return {
     pages,
     loading,
@@ -144,5 +260,8 @@ export const useWikiStore = defineStore("wiki", () => {
     error,
     fetchPages,
     updatePage,
+    fetchRevisions,
+    fetchRevision,
+    restoreRevision,
   };
 });
