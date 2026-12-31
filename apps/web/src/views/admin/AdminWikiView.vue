@@ -87,9 +87,9 @@ async function handleSave() {
       <div>
         <h1>Wiki pages</h1>
         <p class="view-subtitle">
-          Edit canonical markdown stored in PostgreSQL. Include
-          <code>&lt;!-- RCS_CLAN_TABLES --&gt;</code> on the Rules page to inject live directory
-          tables on Reddit sync.
+          Edit the wiki markdown shown on the public site and pushed to Reddit. Include
+          <code>&lt;!-- RCS_CLAN_TABLES --&gt;</code> on the Rules page to show the directory link
+          on the site and inject live directory tables on Reddit sync.
         </p>
       </div>
     </header>
@@ -171,7 +171,7 @@ async function handleSave() {
     </div>
 
     <div v-else-if="!wikiStore.loading" class="empty-panel">
-      No wiki pages loaded. Start Postgres and run <code>pnpm -C apps/api run prisma:seed</code>.
+      No wiki pages loaded. Start Postgres and run <code>vp -C apps/api run prisma:seed</code>.
     </div>
   </div>
 </template>
