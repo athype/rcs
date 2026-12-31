@@ -72,7 +72,9 @@ async function handleSave() {
       eyebrow: updated.eyebrow,
       markdown: updated.markdown,
     });
-    savedNotice.value = `Saved "${updated.title}" and marked pending for Reddit wiki sync.`;
+    savedNotice.value = updated.pendingSync
+      ? `Saved "${updated.title}" to the public site. Reddit wiki sync is pending.`
+      : `Saved "${updated.title}" to the public site.`;
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : "Failed to save wiki page.";
   } finally {
@@ -87,9 +89,9 @@ async function handleSave() {
       <div>
         <h1>Wiki pages</h1>
         <p class="view-subtitle">
-          Edit the wiki markdown shown on the public site and pushed to Reddit. Include
-          <code>&lt;!-- RCS_CLAN_TABLES --&gt;</code> on the Rules page to show the directory link
-          on the site and inject live directory tables on Reddit sync.
+          Edit the wiki markdown shown on the public site. On the Rules page, keep the
+          <code>&lt;!-- RCS_CLAN_TABLES --&gt;</code> marker: the site renders it as the clan
+          directory link, and Reddit sync replaces it with the generated clan tables.
         </p>
       </div>
     </header>
@@ -116,7 +118,7 @@ async function handleSave() {
         >
           <span class="page-item-title">{{ page.title }}</span>
           <span class="mono page-item-meta">{{ page.redditSlug }}</span>
-          <StatusPill v-if="page.pendingSync" status="contact" label="Pending sync" />
+          <StatusPill v-if="page.pendingSync" status="contact" label="Reddit sync pending" />
         </button>
       </aside>
 
@@ -125,10 +127,13 @@ async function handleSave() {
           <span class="mono-label">
             Last revised {{ activePage.lastRevisedAt.slice(0, 10) }} · by {{ activePage.revisedBy }}
           </span>
-          <StatusPill
-            :status="activePage.pendingSync ? 'contact' : 'open'"
-            :label="activePage.pendingSync ? 'Pending sync' : 'In sync'"
-          />
+          <div class="editor-status">
+            <StatusPill status="open" label="Live on site" />
+            <StatusPill
+              :status="activePage.pendingSync ? 'contact' : 'open'"
+              :label="activePage.pendingSync ? 'Reddit sync pending' : 'Reddit in sync'"
+            />
+          </div>
         </div>
 
         <label class="field">
@@ -283,6 +288,13 @@ async function handleSave() {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--space-3);
+}
+
+.editor-status {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
 }
 
 .field {
