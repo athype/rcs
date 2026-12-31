@@ -9,7 +9,7 @@ describe("AdminWikiView", () => {
     vi.restoreAllMocks();
   });
 
-  it("shows live site and pending Reddit sync status without placeholder copy", async () => {
+  it("shows live site and pending Reddit sync status with marker help", async () => {
     const pinia = createPinia();
     setActivePinia(pinia);
     const wikiStore = useWikiStore();
@@ -35,7 +35,8 @@ describe("AdminWikiView", () => {
     const wrapper = mount(AdminWikiView, { global: { plugins: [pinia] } });
     await flushPromises();
 
-    expect(wrapper.text()).not.toContain("RCS_CLAN_TABLES");
+    expect(wrapper.text()).toContain("RCS_CLAN_TABLES");
+    expect(wrapper.text()).toContain("clan directory link");
     expect(wrapper.text()).toContain("Live on site");
     expect(wrapper.text()).toContain("Reddit sync pending");
 

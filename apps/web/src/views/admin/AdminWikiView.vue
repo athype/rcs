@@ -89,8 +89,9 @@ async function handleSave() {
       <div>
         <h1>Wiki pages</h1>
         <p class="view-subtitle">
-          Edit the wiki markdown shown on the public site. Changes go live immediately and are
-          queued for Reddit sync.
+          Edit the wiki markdown shown on the public site. On the Rules page, keep the
+          <code>&lt;!-- RCS_CLAN_TABLES --&gt;</code> marker: the site renders it as the clan
+          directory link, and Reddit sync replaces it with the generated clan tables.
         </p>
       </div>
     </header>
