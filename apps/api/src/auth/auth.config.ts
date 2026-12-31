@@ -18,6 +18,18 @@ function parseList(raw: string | undefined): Array<string> {
     .filter((item) => item.length > 0);
 }
 
+export function normalizeOriginUrl(raw: string | undefined, fallback: string): string {
+  const trimmed = (raw ?? "").trim().replace(/\/+$/, "");
+  if (!trimmed) {
+    return fallback;
+  }
+  if (/^https?:\/\//i.test(trimmed)) {
+    return trimmed;
+  }
+  const scheme = /^(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(trimmed) ? "http" : "https";
+  return `${scheme}://${trimmed}`;
+}
+
 @Injectable()
 export class AuthConfigService {
   readonly port: number;
@@ -30,7 +42,7 @@ export class AuthConfigService {
   constructor() {
     this.port = Number(process.env.PORT ?? "3000");
     this.isProduction = process.env.NODE_ENV === "production";
-    this.frontendUrl = (process.env.FRONTEND_URL ?? "http://localhost:5173").replace(/\/$/, "");
+    this.frontendUrl = normalizeOriginUrl(process.env.FRONTEND_URL, "http://localhost:5173");
     this.sessionSecret = process.env.SESSION_SECRET ?? "dev-insecure-change-me";
     this.sessionTtlSeconds = 60 * 60 * 24 * 7; // 7 days
     this.discord = {
