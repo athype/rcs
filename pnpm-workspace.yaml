@@ -21,6 +21,7 @@ catalog:
   clashofclans.js: ^5.1.22
   cookie-parser: ^1.4.7
   lucide-vue-next: ^1.0.0
+  markdown-it: ^15.3.0
   prisma: ^6.19.3
   reflect-metadata: ^0.2.2
   rxjs: ^7.8.2

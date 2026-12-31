@@ -2,9 +2,13 @@
 import { computed, onMounted, ref } from "vue";
 import { RouterLink, useRoute } from "vue-router";
 import { AlertTriangle, ArrowLeft, ArrowRight, ChevronDown, ExternalLink } from "lucide-vue-next";
+import MarkdownContent from "@/components/wiki/MarkdownContent.vue";
 import StatusPill from "@/components/ui/StatusPill.vue";
+import { RCS_WIKI_BASE_URL } from "@/constants/links";
 import { WIKI_PAGES } from "@/data/wikiPages";
 import type { WikiPage } from "@/data/wikiPages";
+import { renderWikiMarkdown } from "@/lib/wikiMarkdown";
+import type { MarkdownHeading } from "@/lib/wikiMarkdown";
 import { useWikiStore } from "@/stores/wiki";
 
 const route = useRoute();
@@ -20,26 +24,64 @@ const currentSlug = computed(() => {
   return typeof param === "string" && param.length > 0 ? param : "rules";
 });
 
+const navPages = computed(() => {
+  if (wikiStore.loaded && wikiStore.pages.length > 0) {
+    return wikiStore.pages.map((page) => ({ slug: page.slug, title: page.title }));
+  }
+  return WIKI_PAGES.map((page) => ({ slug: page.slug, title: page.title }));
+});
+
 const currentIndex = computed(() => {
-  const idx = WIKI_PAGES.findIndex((page) => page.slug === currentSlug.value);
+  const idx = navPages.value.findIndex((page) => page.slug === currentSlug.value);
   return idx >= 0 ? idx : 0;
 });
 
-const activePage = computed<WikiPage>(() => WIKI_PAGES[currentIndex.value] ?? WIKI_PAGES[0]!);
+const staticPageIndex = computed(() => {
+  const idx = WIKI_PAGES.findIndex((page) => page.slug === currentSlug.value);
+  return idx >= 0 ? idx : 0;
+});
+const activePage = computed<WikiPage>(() => WIKI_PAGES[staticPageIndex.value] ?? WIKI_PAGES[0]!);
 const dbActivePage = computed(
-  () => wikiStore.pages.find((page) => page.slug === activePage.value.slug) ?? null,
+  () => wikiStore.pages.find((page) => page.slug === currentSlug.value) ?? null,
 );
+const displayedTitle = computed(() => dbActivePage.value?.title ?? activePage.value.title);
+const displayedEyebrow = computed(() => dbActivePage.value?.eyebrow ?? activePage.value.eyebrow);
 const displayedLastRevised = computed(() =>
   dbActivePage.value ? dbActivePage.value.lastRevisedAt.slice(0, 10) : activePage.value.lastRevised,
 );
 const displayedRevisedBy = computed(
   () => dbActivePage.value?.revisedBy ?? activePage.value.revisedBy,
 );
+const displayedSourceUrl = computed(() =>
+  dbActivePage.value
+    ? `${RCS_WIKI_BASE_URL}/${dbActivePage.value.redditSlug}/`
+    : activePage.value.sourceUrl,
+);
+const renderedMarkdown = computed(() => {
+  const page = dbActivePage.value;
+  if (!page) {
+    return null;
+  }
+  const markdown = page.markdown.replace(/^\s*#\s+[^\n]+\n+/, "");
+  return renderWikiMarkdown(markdown);
+});
+const displayedHeadings = computed<Array<MarkdownHeading>>(() => {
+  if (renderedMarkdown.value) {
+    return renderedMarkdown.value.headings;
+  }
+  return activePage.value.sections.map((section) => ({
+    id: section.id,
+    text: section.heading,
+    level: section.level,
+  }));
+});
 const prevPage = computed(() =>
-  currentIndex.value > 0 ? WIKI_PAGES[currentIndex.value - 1] : null,
+  currentIndex.value > 0 ? (navPages.value[currentIndex.value - 1] ?? null) : null,
 );
 const nextPage = computed(() =>
-  currentIndex.value < WIKI_PAGES.length - 1 ? WIKI_PAGES[currentIndex.value + 1] : null,
+  currentIndex.value < navPages.value.length - 1
+    ? (navPages.value[currentIndex.value + 1] ?? null)
+    : null,
 );
 </script>
 
@@ -62,29 +104,29 @@ const nextPage = computed(() =>
             <span class="mono-label">Wiki pages</span>
             <nav class="wiki-nav" aria-label="Wiki pages">
               <RouterLink
-                v-for="page in WIKI_PAGES"
+                v-for="page in navPages"
                 :key="page.slug"
                 :to="`/wiki/${page.slug}`"
                 class="wiki-nav-link"
-                :class="{ 'is-active': page.slug === activePage.slug }"
+                :class="{ 'is-active': page.slug === currentSlug }"
                 @click="mobileNavOpen = false"
               >
                 {{ page.title }}
               </RouterLink>
             </nav>
           </div>
-          <div v-if="activePage.sections.length > 0" class="sidebar-group">
+          <div v-if="displayedHeadings.length > 0" class="sidebar-group">
             <span class="mono-label">On this page</span>
             <nav class="wiki-nav" aria-label="Page sections">
               <a
-                v-for="section in activePage.sections"
+                v-for="section in displayedHeadings"
                 :key="section.id"
                 :href="`#${section.id}`"
                 class="wiki-nav-link wiki-anchor-link"
                 :class="{ 'is-nested': section.level > 2 }"
                 @click="mobileNavOpen = false"
               >
-                {{ section.heading }}
+                {{ section.text }}
               </a>
             </nav>
           </div>
@@ -97,28 +139,28 @@ const nextPage = computed(() =>
           <span class="mono-label">Wiki pages</span>
           <nav class="wiki-nav" aria-label="Wiki pages">
             <RouterLink
-              v-for="page in WIKI_PAGES"
+              v-for="page in navPages"
               :key="page.slug"
               :to="`/wiki/${page.slug}`"
               class="wiki-nav-link"
-              :class="{ 'is-active': page.slug === activePage.slug }"
+              :class="{ 'is-active': page.slug === currentSlug }"
             >
               {{ page.title }}
             </RouterLink>
           </nav>
         </div>
 
-        <div v-if="activePage.sections.length > 0" class="sidebar-group sidebar-toc">
+        <div v-if="displayedHeadings.length > 0" class="sidebar-group sidebar-toc">
           <span class="mono-label">On this page</span>
           <nav class="wiki-nav" aria-label="Page sections">
             <a
-              v-for="section in activePage.sections"
+              v-for="section in displayedHeadings"
               :key="section.id"
               :href="`#${section.id}`"
               class="wiki-nav-link wiki-anchor-link"
               :class="{ 'is-nested': section.level > 2 }"
             >
-              {{ section.heading }}
+              {{ section.text }}
             </a>
           </nav>
         </div>
@@ -127,85 +169,16 @@ const nextPage = computed(() =>
       <!-- Article body -->
       <article class="wiki-article">
         <header class="wiki-header">
-          <span class="mono-label">{{ activePage.eyebrow }}</span>
-          <h1>{{ activePage.title }}</h1>
+          <span class="mono-label">{{ displayedEyebrow }}</span>
+          <h1>{{ displayedTitle }}</h1>
         </header>
 
-        <div v-if="activePage.introBlocks.length > 0" class="wiki-blocks">
-          <template v-for="(block, idx) in activePage.introBlocks" :key="`intro-${idx}`">
-            <p v-if="block.type === 'paragraph'" class="wiki-paragraph">
-              <template v-for="(seg, sIdx) in block.content" :key="sIdx">
-                <template v-if="typeof seg === 'string'">{{ seg }}</template>
-                <strong v-else-if="seg.type === 'strong'">{{ seg.text }}</strong>
-                <RouterLink v-else-if="seg.type === 'link'" :to="seg.to" class="wiki-inline-link">
-                  {{ seg.text }}
-                </RouterLink>
-                <a
-                  v-else
-                  :href="seg.href"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="wiki-inline-link"
-                >
-                  {{ seg.text }}
-                </a>
-              </template>
-            </p>
+        <MarkdownContent v-if="renderedMarkdown" :html="renderedMarkdown.html" />
 
-            <ul v-else-if="block.type === 'unordered-list'" class="wiki-list">
-              <li v-for="(item, iIdx) in block.items" :key="iIdx">
-                <template v-for="(seg, sIdx) in item" :key="sIdx">
-                  <template v-if="typeof seg === 'string'">{{ seg }}</template>
-                  <strong v-else-if="seg.type === 'strong'">{{ seg.text }}</strong>
-                  <RouterLink v-else-if="seg.type === 'link'" :to="seg.to" class="wiki-inline-link">
-                    {{ seg.text }}
-                  </RouterLink>
-                  <a
-                    v-else
-                    :href="seg.href"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="wiki-inline-link"
-                  >
-                    {{ seg.text }}
-                  </a>
-                </template>
-              </li>
-            </ul>
-
-            <ol v-else-if="block.type === 'ordered-list'" class="wiki-list wiki-list--ordered">
-              <li v-for="(item, iIdx) in block.items" :key="iIdx">
-                <template v-for="(seg, sIdx) in item" :key="sIdx">
-                  <template v-if="typeof seg === 'string'">{{ seg }}</template>
-                  <strong v-else-if="seg.type === 'strong'">{{ seg.text }}</strong>
-                  <RouterLink v-else-if="seg.type === 'link'" :to="seg.to" class="wiki-inline-link">
-                    {{ seg.text }}
-                  </RouterLink>
-                  <a
-                    v-else
-                    :href="seg.href"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="wiki-inline-link"
-                  >
-                    {{ seg.text }}
-                  </a>
-                </template>
-              </li>
-            </ol>
-
-            <div
-              v-else-if="block.type === 'callout'"
-              class="wiki-callout"
-              :class="`wiki-callout--${block.variant}`"
-            >
-              <AlertTriangle
-                v-if="block.variant === 'warning'"
-                :size="18"
-                class="callout-icon"
-                aria-hidden="true"
-              />
-              <p>
+        <template v-else>
+          <div v-if="activePage.introBlocks.length > 0" class="wiki-blocks">
+            <template v-for="(block, idx) in activePage.introBlocks" :key="`intro-${idx}`">
+              <p v-if="block.type === 'paragraph'" class="wiki-paragraph">
                 <template v-for="(seg, sIdx) in block.content" :key="sIdx">
                   <template v-if="typeof seg === 'string'">{{ seg }}</template>
                   <strong v-else-if="seg.type === 'strong'">{{ seg.text }}</strong>
@@ -223,132 +196,229 @@ const nextPage = computed(() =>
                   </a>
                 </template>
               </p>
-            </div>
-          </template>
-        </div>
 
-        <section
-          v-for="section in activePage.sections"
-          :id="section.id"
-          :key="section.id"
-          class="wiki-section"
-        >
-          <h2 v-if="section.level === 2">{{ section.heading }}</h2>
-          <h3 v-else-if="section.level === 3">{{ section.heading }}</h3>
-          <h4 v-else>{{ section.heading }}</h4>
+              <ul v-else-if="block.type === 'unordered-list'" class="wiki-list">
+                <li v-for="(item, iIdx) in block.items" :key="iIdx">
+                  <template v-for="(seg, sIdx) in item" :key="sIdx">
+                    <template v-if="typeof seg === 'string'">{{ seg }}</template>
+                    <strong v-else-if="seg.type === 'strong'">{{ seg.text }}</strong>
+                    <RouterLink
+                      v-else-if="seg.type === 'link'"
+                      :to="seg.to"
+                      class="wiki-inline-link"
+                    >
+                      {{ seg.text }}
+                    </RouterLink>
+                    <a
+                      v-else
+                      :href="seg.href"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="wiki-inline-link"
+                    >
+                      {{ seg.text }}
+                    </a>
+                  </template>
+                </li>
+              </ul>
 
-          <template v-for="(block, idx) in section.blocks" :key="`${section.id}-${idx}`">
-            <p v-if="block.type === 'paragraph'" class="wiki-paragraph">
-              <template v-for="(seg, sIdx) in block.content" :key="sIdx">
-                <template v-if="typeof seg === 'string'">{{ seg }}</template>
-                <strong v-else-if="seg.type === 'strong'">{{ seg.text }}</strong>
-                <RouterLink v-else-if="seg.type === 'link'" :to="seg.to" class="wiki-inline-link">
-                  {{ seg.text }}
-                </RouterLink>
-                <a
-                  v-else
-                  :href="seg.href"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="wiki-inline-link"
-                >
-                  {{ seg.text }}
-                </a>
-              </template>
-            </p>
+              <ol v-else-if="block.type === 'ordered-list'" class="wiki-list wiki-list--ordered">
+                <li v-for="(item, iIdx) in block.items" :key="iIdx">
+                  <template v-for="(seg, sIdx) in item" :key="sIdx">
+                    <template v-if="typeof seg === 'string'">{{ seg }}</template>
+                    <strong v-else-if="seg.type === 'strong'">{{ seg.text }}</strong>
+                    <RouterLink
+                      v-else-if="seg.type === 'link'"
+                      :to="seg.to"
+                      class="wiki-inline-link"
+                    >
+                      {{ seg.text }}
+                    </RouterLink>
+                    <a
+                      v-else
+                      :href="seg.href"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="wiki-inline-link"
+                    >
+                      {{ seg.text }}
+                    </a>
+                  </template>
+                </li>
+              </ol>
 
-            <ul v-else-if="block.type === 'unordered-list'" class="wiki-list">
-              <li v-for="(item, iIdx) in block.items" :key="iIdx">
-                <template v-for="(seg, sIdx) in item" :key="sIdx">
-                  <template v-if="typeof seg === 'string'">{{ seg }}</template>
-                  <strong v-else-if="seg.type === 'strong'">{{ seg.text }}</strong>
-                  <RouterLink v-else-if="seg.type === 'link'" :to="seg.to" class="wiki-inline-link">
-                    {{ seg.text }}
-                  </RouterLink>
-                  <a
-                    v-else
-                    :href="seg.href"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="wiki-inline-link"
-                  >
-                    {{ seg.text }}
-                  </a>
-                </template>
-              </li>
-            </ul>
-
-            <ol v-else-if="block.type === 'ordered-list'" class="wiki-list wiki-list--ordered">
-              <li v-for="(item, iIdx) in block.items" :key="iIdx">
-                <template v-for="(seg, sIdx) in item" :key="sIdx">
-                  <template v-if="typeof seg === 'string'">{{ seg }}</template>
-                  <strong v-else-if="seg.type === 'strong'">{{ seg.text }}</strong>
-                  <RouterLink v-else-if="seg.type === 'link'" :to="seg.to" class="wiki-inline-link">
-                    {{ seg.text }}
-                  </RouterLink>
-                  <a
-                    v-else
-                    :href="seg.href"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="wiki-inline-link"
-                  >
-                    {{ seg.text }}
-                  </a>
-                </template>
-              </li>
-            </ol>
-
-            <div
-              v-else-if="block.type === 'callout'"
-              class="wiki-callout"
-              :class="`wiki-callout--${block.variant}`"
-            >
-              <AlertTriangle
-                v-if="block.variant === 'warning'"
-                :size="18"
-                class="callout-icon"
-                aria-hidden="true"
-              />
-              <p>
-                <template v-for="(seg, sIdx) in block.content" :key="sIdx">
-                  <template v-if="typeof seg === 'string'">{{ seg }}</template>
-                  <strong v-else-if="seg.type === 'strong'">{{ seg.text }}</strong>
-                  <RouterLink v-else-if="seg.type === 'link'" :to="seg.to" class="wiki-inline-link">
-                    {{ seg.text }}
-                  </RouterLink>
-                  <a
-                    v-else
-                    :href="seg.href"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="wiki-inline-link"
-                  >
-                    {{ seg.text }}
-                  </a>
-                </template>
-              </p>
-            </div>
-
-            <ul v-else-if="block.type === 'status-legend'" class="status-legend">
-              <li v-for="entry in block.items" :key="entry.status" class="status-legend-item">
-                <StatusPill :status="entry.status" :label="entry.label" />
-                <span>{{ entry.description }}</span>
-              </li>
-            </ul>
-
-            <div v-else-if="block.type === 'directory-cta'" class="directory-cta-panel">
-              <div class="directory-cta-copy">
-                <h3>{{ block.heading }}</h3>
-                <p>{{ block.description }}</p>
+              <div
+                v-else-if="block.type === 'callout'"
+                class="wiki-callout"
+                :class="`wiki-callout--${block.variant}`"
+              >
+                <AlertTriangle
+                  v-if="block.variant === 'warning'"
+                  :size="18"
+                  class="callout-icon"
+                  aria-hidden="true"
+                />
+                <p>
+                  <template v-for="(seg, sIdx) in block.content" :key="sIdx">
+                    <template v-if="typeof seg === 'string'">{{ seg }}</template>
+                    <strong v-else-if="seg.type === 'strong'">{{ seg.text }}</strong>
+                    <RouterLink
+                      v-else-if="seg.type === 'link'"
+                      :to="seg.to"
+                      class="wiki-inline-link"
+                    >
+                      {{ seg.text }}
+                    </RouterLink>
+                    <a
+                      v-else
+                      :href="seg.href"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="wiki-inline-link"
+                    >
+                      {{ seg.text }}
+                    </a>
+                  </template>
+                </p>
               </div>
-              <RouterLink :to="block.to" class="btn btn-primary btn-md">
-                <span>{{ block.buttonLabel }}</span>
-                <ArrowRight :size="15" aria-hidden="true" />
-              </RouterLink>
-            </div>
-          </template>
-        </section>
+            </template>
+          </div>
+
+          <section
+            v-for="section in activePage.sections"
+            :id="section.id"
+            :key="section.id"
+            class="wiki-section"
+          >
+            <h2 v-if="section.level === 2">{{ section.heading }}</h2>
+            <h3 v-else-if="section.level === 3">{{ section.heading }}</h3>
+            <h4 v-else>{{ section.heading }}</h4>
+
+            <template v-for="(block, idx) in section.blocks" :key="`${section.id}-${idx}`">
+              <p v-if="block.type === 'paragraph'" class="wiki-paragraph">
+                <template v-for="(seg, sIdx) in block.content" :key="sIdx">
+                  <template v-if="typeof seg === 'string'">{{ seg }}</template>
+                  <strong v-else-if="seg.type === 'strong'">{{ seg.text }}</strong>
+                  <RouterLink v-else-if="seg.type === 'link'" :to="seg.to" class="wiki-inline-link">
+                    {{ seg.text }}
+                  </RouterLink>
+                  <a
+                    v-else
+                    :href="seg.href"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="wiki-inline-link"
+                  >
+                    {{ seg.text }}
+                  </a>
+                </template>
+              </p>
+
+              <ul v-else-if="block.type === 'unordered-list'" class="wiki-list">
+                <li v-for="(item, iIdx) in block.items" :key="iIdx">
+                  <template v-for="(seg, sIdx) in item" :key="sIdx">
+                    <template v-if="typeof seg === 'string'">{{ seg }}</template>
+                    <strong v-else-if="seg.type === 'strong'">{{ seg.text }}</strong>
+                    <RouterLink
+                      v-else-if="seg.type === 'link'"
+                      :to="seg.to"
+                      class="wiki-inline-link"
+                    >
+                      {{ seg.text }}
+                    </RouterLink>
+                    <a
+                      v-else
+                      :href="seg.href"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="wiki-inline-link"
+                    >
+                      {{ seg.text }}
+                    </a>
+                  </template>
+                </li>
+              </ul>
+
+              <ol v-else-if="block.type === 'ordered-list'" class="wiki-list wiki-list--ordered">
+                <li v-for="(item, iIdx) in block.items" :key="iIdx">
+                  <template v-for="(seg, sIdx) in item" :key="sIdx">
+                    <template v-if="typeof seg === 'string'">{{ seg }}</template>
+                    <strong v-else-if="seg.type === 'strong'">{{ seg.text }}</strong>
+                    <RouterLink
+                      v-else-if="seg.type === 'link'"
+                      :to="seg.to"
+                      class="wiki-inline-link"
+                    >
+                      {{ seg.text }}
+                    </RouterLink>
+                    <a
+                      v-else
+                      :href="seg.href"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="wiki-inline-link"
+                    >
+                      {{ seg.text }}
+                    </a>
+                  </template>
+                </li>
+              </ol>
+
+              <div
+                v-else-if="block.type === 'callout'"
+                class="wiki-callout"
+                :class="`wiki-callout--${block.variant}`"
+              >
+                <AlertTriangle
+                  v-if="block.variant === 'warning'"
+                  :size="18"
+                  class="callout-icon"
+                  aria-hidden="true"
+                />
+                <p>
+                  <template v-for="(seg, sIdx) in block.content" :key="sIdx">
+                    <template v-if="typeof seg === 'string'">{{ seg }}</template>
+                    <strong v-else-if="seg.type === 'strong'">{{ seg.text }}</strong>
+                    <RouterLink
+                      v-else-if="seg.type === 'link'"
+                      :to="seg.to"
+                      class="wiki-inline-link"
+                    >
+                      {{ seg.text }}
+                    </RouterLink>
+                    <a
+                      v-else
+                      :href="seg.href"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="wiki-inline-link"
+                    >
+                      {{ seg.text }}
+                    </a>
+                  </template>
+                </p>
+              </div>
+
+              <ul v-else-if="block.type === 'status-legend'" class="status-legend">
+                <li v-for="entry in block.items" :key="entry.status" class="status-legend-item">
+                  <StatusPill :status="entry.status" :label="entry.label" />
+                  <span>{{ entry.description }}</span>
+                </li>
+              </ul>
+
+              <div v-else-if="block.type === 'directory-cta'" class="directory-cta-panel">
+                <div class="directory-cta-copy">
+                  <h3>{{ block.heading }}</h3>
+                  <p>{{ block.description }}</p>
+                </div>
+                <RouterLink :to="block.to" class="btn btn-primary btn-md">
+                  <span>{{ block.buttonLabel }}</span>
+                  <ArrowRight :size="15" aria-hidden="true" />
+                </RouterLink>
+              </div>
+            </template>
+          </section>
+        </template>
 
         <footer class="wiki-footer">
           <div class="wiki-revision-row">
@@ -356,7 +426,7 @@ const nextPage = computed(() =>
               Last revised {{ displayedLastRevised }} · by {{ displayedRevisedBy }}
             </span>
             <a
-              :href="activePage.sourceUrl"
+              :href="displayedSourceUrl"
               target="_blank"
               rel="noopener noreferrer"
               class="wiki-source-link"
