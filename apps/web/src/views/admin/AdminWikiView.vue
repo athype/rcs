@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
-import { AlertTriangle, Check } from "lucide-vue-next";
+import { AlertTriangle, Check, History } from "lucide-vue-next";
+import WikiHistoryDrawer from "@/components/admin/WikiHistoryDrawer.vue";
 import StatusPill from "@/components/ui/StatusPill.vue";
 import { useWikiStore } from "@/stores/wiki";
+import type { WikiPageRecord } from "@/stores/wiki";
 
 const wikiStore = useWikiStore();
 
@@ -15,6 +17,7 @@ const savedSnapshot = ref("");
 const saving = ref(false);
 const errorMessage = ref<string | null>(null);
 const savedNotice = ref<string | null>(null);
+const historyOpen = ref(false);
 
 const activePage = computed(
   () =>
@@ -41,6 +44,7 @@ function syncFormFromPage() {
 watch(selectedSlug, () => {
   errorMessage.value = null;
   savedNotice.value = null;
+  historyOpen.value = false;
   syncFormFromPage();
 });
 
@@ -52,6 +56,14 @@ onMounted(async () => {
 function handleCancel() {
   syncFormFromPage();
   errorMessage.value = null;
+}
+
+function handleRestored(updated: WikiPageRecord) {
+  errorMessage.value = null;
+  syncFormFromPage();
+  savedNotice.value = updated.pendingSync
+    ? `Restored "${updated.title}" to the public site. Reddit wiki sync is pending.`
+    : `Restored "${updated.title}" to the public site.`;
 }
 
 async function handleSave() {
@@ -94,6 +106,15 @@ async function handleSave() {
           directory link, and Reddit sync replaces it with the generated clan tables.
         </p>
       </div>
+      <button
+        v-if="activePage"
+        type="button"
+        class="btn btn-secondary btn-md"
+        @click="historyOpen = true"
+      >
+        <History :size="16" aria-hidden="true" />
+        <span>History</span>
+      </button>
     </header>
 
     <div v-if="wikiStore.error || errorMessage" class="inline-error" role="alert">
@@ -178,6 +199,15 @@ async function handleSave() {
     <div v-else-if="!wikiStore.loading" class="empty-panel">
       No wiki pages loaded. Start Postgres and run <code>vp -C apps/api run prisma:seed</code>.
     </div>
+
+    <WikiHistoryDrawer
+      v-if="activePage"
+      :open="historyOpen"
+      :slug="activePage.slug"
+      :page-title="activePage.title"
+      @close="historyOpen = false"
+      @restored="handleRestored"
+    />
   </div>
 </template>
 
@@ -190,6 +220,14 @@ async function handleSave() {
 }
 
 .view-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.view-header > div {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);

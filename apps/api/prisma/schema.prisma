@@ -69,19 +69,34 @@ model FamilyClan {
 }
 
 model WikiPage {
-  id               String    @id @default(cuid())
-  slug             String    @unique
+  id               String         @id @default(cuid())
+  slug             String         @unique
   redditSlug       String
   title            String
   eyebrow          String
   markdown         String
   revisedBy        String
   lastRevisedAt    DateTime
-  pendingSync      Boolean   @default(false)
+  pendingSync      Boolean        @default(false)
   lastSyncedAt     DateTime?
   lastSyncRevision String?
-  sortOrder        Int       @default(0)
-  updatedAt        DateTime  @updatedAt
+  sortOrder        Int            @default(0)
+  updatedAt        DateTime       @updatedAt
+  revisions        WikiRevision[]
+}
+
+model WikiRevision {
+  id            String   @id @default(cuid())
+  wikiPageId    String
+  wikiPage      WikiPage @relation(fields: [wikiPageId], references: [id], onDelete: Cascade)
+  title         String
+  eyebrow       String
+  markdown      String
+  revisedBy     String
+  lastRevisedAt DateTime
+  createdAt     DateTime @default(now())
+
+  @@index([wikiPageId, createdAt])
 }
 
 model SyncRun {
