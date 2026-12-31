@@ -39,6 +39,7 @@ release. Add a tool name to select part of the graph. For example, run
 ## Monorepo Structure
 
 - `apps/api` — NestJS backend (Node.js / Coolify deployment) serving `/api/*`, provider-agnostic OAuth (`OAuthProvider` + `OAuthProviderRegistry`), HMAC-signed cookie sessions, and Discord server role-based admin access.
+- `apps/bot` — discord.js 14 Discord bot (ESM TypeScript, Node 22+). Slash commands live in `apps/bot/src/commands/` and implement `BotCommand`; dispatch and error replies live in `interaction-handler.ts`; command registration is `vp -C apps/bot run commands:register` (dry-run payloads with `vpx apps/bot/scripts/register-commands.ts --dry-run`). Env vars are validated in `apps/bot/src/config.ts` (`DISCORD_BOT_TOKEN`, `DISCORD_BOT_CLIENT_ID`, optional `DISCORD_DEV_GUILD_ID` and `DISCORD_RCS_GUILD_ID`). Use `createLogger(scope)` instead of `console.log` (lint only allows `console.error`).
 - `apps/web` — Vue 3, Vue Router, Pinia frontend for the public site (Home, Clan Directory, Wiki) and moderator Admin.
 - `apps/web/DESIGN.md` — Source of truth for visual direction, color tokens, typography, layout, components, motion, and accessibility.
 - `packages/utils` — Shared TypeScript utility library built with `vp pack`.

@@ -20,6 +20,7 @@ catalog:
   "@types/node": ^26.6.5
   clashofclans.js: ^5.1.22
   cookie-parser: ^1.4.7
+  discord.js: ^14.29.0
   lucide-vue-next: ^1.0.0
   markdown-it: ^15.3.0
   prisma: ^6.19.3
