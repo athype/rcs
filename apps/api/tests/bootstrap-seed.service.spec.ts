@@ -66,6 +66,7 @@ describe("BootstrapSeedService", () => {
       members: 45,
       clanLevel: null,
       contact: "Mr. Mac",
+      discordUrl: null,
       notes: "",
       sortOrder: 0,
       lastCocSyncAt: null,
@@ -98,11 +99,13 @@ describe("BootstrapSeedService", () => {
     expect(wikiCreateSpy).toHaveBeenCalledTimes(SEED_WIKI_PAGES.length);
   });
 
-  it("skips seeding when data is already present", async () => {
+  it("skips seeding when data is already present and only backfills missing Discord links", async () => {
     const prisma = new PrismaService();
     const lockSpy = vi.spyOn(prisma, "$executeRaw").mockResolvedValue(1);
     vi.spyOn(prisma.clan, "count").mockResolvedValue(52);
     vi.spyOn(prisma.wikiPage, "count").mockResolvedValue(3);
+    vi.spyOn(prisma.clan, "findUnique").mockResolvedValue(null);
+    vi.spyOn(prisma.familyClan, "findUnique").mockResolvedValue(null);
     const clanCreateSpy = vi.spyOn(prisma.clan, "create");
     const familyCreateSpy = vi.spyOn(prisma.familyClan, "create");
     const wikiCreateSpy = vi.spyOn(prisma.wikiPage, "create");
@@ -110,7 +113,12 @@ describe("BootstrapSeedService", () => {
     const service = new BootstrapSeedService(prisma);
     const result = await service.seedIfEmpty();
 
-    expect(result).toEqual({ clansSeeded: 0, familyClansSeeded: 0, wikiPagesSeeded: 0 });
+    expect(result).toEqual({
+      clansSeeded: 0,
+      familyClansSeeded: 0,
+      wikiPagesSeeded: 0,
+      linksBackfilled: 0,
+    });
     expect(lockSpy).toHaveBeenCalledTimes(2);
     expect(clanCreateSpy).not.toHaveBeenCalled();
     expect(familyCreateSpy).not.toHaveBeenCalled();

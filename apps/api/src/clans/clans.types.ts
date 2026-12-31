@@ -42,6 +42,7 @@ export interface FamilyClanDto {
   members: number;
   clanLevel: number | null;
   contact: string;
+  discordUrl: string | null;
   notes: string;
   lastCocSyncAt: string | null;
   updatedAt: string;
@@ -67,6 +68,7 @@ export interface CreateFamilyClanInput {
   tag: string;
   members: number;
   contact: string;
+  discordUrl: string | null;
   notes: string;
 }
 
@@ -167,6 +169,7 @@ export function toFamilyClanDto(family: FamilyClan): FamilyClanDto {
     members: family.members,
     clanLevel: family.clanLevel,
     contact: family.contact,
+    discordUrl: family.discordUrl,
     notes: family.notes,
     lastCocSyncAt: family.lastCocSyncAt ? family.lastCocSyncAt.toISOString() : null,
     updatedAt: family.updatedAt.toISOString(),
@@ -307,6 +310,23 @@ export function parseUpdateClanBody(body: unknown): UpdateClanInput {
   return patch;
 }
 
+function parseOptionalUrl(raw: unknown): string | null {
+  if (raw === null || raw === undefined) {
+    return null;
+  }
+  if (typeof raw !== "string") {
+    throw new BadRequestException("URL must be a string.");
+  }
+  const trimmed = raw.trim();
+  if (trimmed.length === 0) {
+    return null;
+  }
+  if (!/^https?:\/\//i.test(trimmed)) {
+    throw new BadRequestException("URL must start with http:// or https://.");
+  }
+  return trimmed;
+}
+
 export function parseCreateFamilyClanBody(body: unknown): CreateFamilyClanInput {
   if (typeof body !== "object" || body === null) {
     throw new BadRequestException("Request body must be a JSON object.");
@@ -317,6 +337,7 @@ export function parseCreateFamilyClanBody(body: unknown): CreateFamilyClanInput 
   const tag = fields.get("tag");
   const members = fields.get("members");
   const contact = fields.get("contact");
+  const discordUrl = fields.get("discordUrl");
   const notes = fields.get("notes");
 
   if (typeof homeClanName !== "string" || homeClanName.trim().length === 0) {
@@ -338,6 +359,7 @@ export function parseCreateFamilyClanBody(body: unknown): CreateFamilyClanInput 
     tag: normalizeClanTag(tag),
     members: members === undefined ? 0 : parseMemberCount(members),
     contact: contact.trim(),
+    discordUrl: parseOptionalUrl(discordUrl),
     notes: typeof notes === "string" ? notes.trim() : "",
   };
 }
@@ -384,6 +406,11 @@ export function parseUpdateFamilyClanBody(body: unknown): UpdateFamilyClanInput 
       throw new BadRequestException("Contact cannot be empty.");
     }
     patch.contact = contact.trim();
+  }
+
+  const discordUrl = fields.get("discordUrl");
+  if (discordUrl !== undefined) {
+    patch.discordUrl = parseOptionalUrl(discordUrl);
   }
 
   const notes = fields.get("notes");

@@ -23,6 +23,7 @@ export interface SeedFamilyClan {
   tag: string;
   members: number;
   contact: string;
+  discordUrl?: string;
   notes: string;
 }
 
@@ -45,7 +46,10 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#2CVLP0P0",
     leader: "Lavi",
     members: 44,
-    socials: [{ label: "Subreddit", href: "https://www.reddit.com/r/redditargon" }],
+    socials: [
+      { label: "Subreddit", href: "https://www.reddit.com/r/redditargon" },
+      { label: "Discord", href: "https://discord.gg/BvAyZn8" },
+    ],
     notes:
       "Required: TH12: 50/50/20 TH13: 65/65/40 TH14: 70/70/50/20 Discord Link. MLCW AQL Champions. Currently participating in: MLCW AQL",
     hasFamily: false,
@@ -57,7 +61,10 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#9RVVPG2J",
     leader: "Luigi",
     members: 47,
-    socials: [{ label: "Subreddit", href: "https://www.reddit.com/r/Redditeclipse" }],
+    socials: [
+      { label: "Subreddit", href: "https://www.reddit.com/r/Redditeclipse" },
+      { label: "Discord", href: "https://discord.gg/u9jkT8U3hT" },
+    ],
     notes:
       "Accepting competitive TH16s. No in-game requests accepted. Apply through Discord. Lower TH? Check out our sister clan The Hidden Sun!",
     hasFamily: true,
@@ -69,7 +76,7 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#2YVLCV0PY",
     leader: "Mr. Mac",
     members: 49,
-    socials: [],
+    socials: [{ label: "Discord", href: "https://discord.com/invite/6nSPwbQ" }],
     notes: "ALL TOWNHALL 13! Apply via Discord: Invite",
     hasFamily: true,
   },
@@ -80,7 +87,10 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#UPVV99V",
     leader: "zo0316",
     members: 42,
-    socials: [{ label: "Subreddit", href: "https://www.reddit.com/r/RedditAres" }],
+    socials: [
+      { label: "Subreddit", href: "https://www.reddit.com/r/RedditAres" },
+      { label: "Discord", href: "https://discord.gg/QBn9hY8" },
+    ],
     notes: "TH11+ non rushed Invite",
     hasFamily: false,
   },
@@ -91,7 +101,7 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#2YL0GYC0",
     leader: "jdwestover",
     members: 43,
-    socials: [],
+    socials: [{ label: "Discord", href: "https://discord.gg/R8U3FKN" }],
     notes: "TH10+ Not Rushed. Discord: Invite",
     hasFamily: true,
   },
@@ -102,7 +112,7 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#29Q9809",
     leader: "breesus",
     members: 43,
-    socials: [],
+    socials: [{ label: "Discord", href: "https://discord.gg/rt9y4HwaDA" }],
     notes:
       "Competitive war and cwl clan looking for active/experienced th12+ members. War 3 times a week, max clan games, two cwl (max th14s champs 3, and everyone else in high crystal/low masters). Apply on Discord",
     hasFamily: false,
@@ -114,7 +124,7 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#9P098JRQ",
     leader: "ItsMe",
     members: 43,
-    socials: [],
+    socials: [{ label: "Discord", href: "https://discord.gg/XTQ6cc5" }],
     notes:
       "Non-rushed TH11+. Optional wars but must use both attacks. Competitive & friendly, max clan games, 1400+ raid medals weekly. Discord: Invite",
     hasFamily: false,
@@ -126,7 +136,7 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#LQRPQ2Q2",
     leader: "DragonK",
     members: 43,
-    socials: [],
+    socials: [{ label: "Discord", href: "https://discord.gg/PDuJz6W" }],
     notes:
       "Accepting th14-16s that want to complete clan games and get juicy medals at CWL. If you love waffles, then this is the place for you! Discord: Invite",
     hasFamily: false,
@@ -138,7 +148,7 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#9RCRVL8V",
     leader: "Peter’sBeard",
     members: 50,
-    socials: [],
+    socials: [{ label: "Discord", href: "https://discord.gg/T4Cv7Kd" }],
     notes:
       "th17+. Arr! Discord: Invite Lower TH? See our family clans below: Parallax and Royal Pirates. Rushed? See our GFL Rogue Pirates.",
     hasFamily: true,
@@ -150,7 +160,10 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#22J8ULLL",
     leader: "Knight",
     members: 45,
-    socials: [{ label: "Subreddit", href: "https://www.reddit.com/r/ClanZen" }],
+    socials: [
+      { label: "Subreddit", href: "https://www.reddit.com/r/ClanZen" },
+      { label: "Discord", href: "https://discord.gg/mQ3u9cps3G" },
+    ],
     notes:
       "Max and Top performing TH16s only. We keep a chill atmosphere while maintaining competitive strategy and game-play. We run Mandatory Wars twice a month, usually 40v40. Apply on Discord",
     hasFamily: true,
@@ -162,7 +175,10 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#GVJ2RQC",
     leader: "Demoknight",
     members: 46,
-    socials: [{ label: "Subreddit", href: "https://www.reddit.com/r/redditelectrum" }],
+    socials: [
+      { label: "Subreddit", href: "https://www.reddit.com/r/redditelectrum" },
+      { label: "Discord", href: "https://discord.gg/CnRmU9G" },
+    ],
     notes: "TH13+. Always War. Discord: Invite",
     hasFamily: true,
   },
@@ -173,7 +189,7 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#9QJJU9J8",
     leader: "MyDanes",
     members: 47,
-    socials: [],
+    socials: [{ label: "Discord", href: "https://discord.gg/6VJ56cJ" }],
     notes:
       "Accepting th15+. Looking for active, competitive players looking to join our team to help build a new WS! Recently coming off a 115 win streak. Discord",
     hasFamily: true,
@@ -188,6 +204,7 @@ export const SEED_CLANS: Array<SeedClan> = [
     socials: [
       { label: "Twitter", href: "https://www.twitter.com/RedditAceClash" },
       { label: "Subreddit", href: "https://www.reddit.com/r/redditacecoc" },
+      { label: "Discord", href: "https://discord.gg/m2ppRKp" },
     ],
     notes: "Recruiting TH12+ apply in Discord, not in game. Invite",
     hasFamily: false,
@@ -199,7 +216,7 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#JYVRY0L",
     leader: "Rubicant",
     members: 42,
-    socials: [],
+    socials: [{ label: "Discord", href: "https://discord.gg/HD2eusU" }],
     notes: "Adults only. Apply in game age and password. Discord: Invite",
     hasFamily: false,
   },
@@ -213,6 +230,7 @@ export const SEED_CLANS: Array<SeedClan> = [
     socials: [
       { label: "YouTube", href: "https://goo.gl/tqIzdn" },
       { label: "Subreddit", href: "https://www.reddit.com/r/RedditWarriors" },
+      { label: "Discord", href: "https://discord.gg/MtnwASTH7e" },
     ],
     notes:
       "TH11+ Apply through Discord: click here to join the mighty Reddit Warriors! (We welcome newly upgraded town halls.)",
@@ -225,7 +243,7 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#VJYRCG",
     leader: "Secant",
     members: 43,
-    socials: [],
+    socials: [{ label: "Discord", href: "https://discord.gg/gMdsnz3fWS" }],
     notes: "TH15+ or anyone with 500+ war stars. Discord",
     hasFamily: false,
   },
@@ -236,7 +254,7 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#2JURGGPR",
     leader: "Aswin",
     members: 48,
-    socials: [],
+    socials: [{ label: "Discord", href: "https://discord.gg/NWGPnmh" }],
     notes:
       "Th15+ / CWL: M3 / CC: Legends (Competitive, so two shot districts is appreciated / Est. 2016 / Join our discord",
     hasFamily: false,
@@ -249,7 +267,10 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#G88CYQP",
     leader: "gromit",
     members: 37,
-    socials: [{ label: "Subreddit", href: "https://www.reddit.com/r/CoCReddit" }],
+    socials: [
+      { label: "Subreddit", href: "https://www.reddit.com/r/CoCReddit" },
+      { label: "Discord", href: "https://discord.gg/a7HePyP" },
+    ],
     notes:
       "TH11+ non-rushed, must use both war attacks or opt out. TH10 and below welcome in Reddit 2.0. Discord: Invite",
     hasFamily: true,
@@ -264,6 +285,7 @@ export const SEED_CLANS: Array<SeedClan> = [
     socials: [
       { label: "Twitter", href: "http://www.twitter.com/redditoak" },
       { label: "Subreddit", href: "https://www.reddit.com/r/coc_RedditOak" },
+      { label: "Discord", href: "https://discord.me/redditoak" },
     ],
     notes: "All townhall levels are welcome. Please join us on Discord: Invite",
     hasFamily: false,
@@ -275,7 +297,10 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#P9UUJLV",
     leader: "Corncat",
     members: 39,
-    socials: [{ label: "Subreddit", href: "https://www.reddit.com/r/RedditChi" }],
+    socials: [
+      { label: "Subreddit", href: "https://www.reddit.com/r/RedditChi" },
+      { label: "Discord", href: "https://discord.gg/UYpupSU" },
+    ],
     notes: "TH9+, non-rushed. Discord: Invite",
     hasFamily: false,
   },
@@ -286,7 +311,7 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#8V8UU9V",
     leader: "M’lady",
     members: 42,
-    socials: [],
+    socials: [{ label: "Discord", href: "https://discord.gg/VmMVfM8Ckd" }],
     notes:
       "Adult Fair Play RCS Clan. Now accepting non-rushed TH14+. We do 3 wars a week. We also have two clans for CWL. Please join through Discord and follow the directions given. Discord: Invite",
     hasFamily: false,
@@ -298,7 +323,10 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#8GUY820R",
     leader: "Elocuencia",
     members: 42,
-    socials: [{ label: "Twitter", href: "https://www.twitter.com/reddithunters" }],
+    socials: [
+      { label: "Twitter", href: "https://www.twitter.com/reddithunters" },
+      { label: "Discord", href: "https://discord.gg/jWvVKhg" },
+    ],
     notes: "Social-War & Player Development Clan, Seeking TH12 and up, Discord: Invite",
     hasFamily: false,
   },
@@ -309,7 +337,7 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#RUJYCVL",
     leader: "DerEisenDrache",
     members: 44,
-    socials: [],
+    socials: [{ label: "Discord", href: "https://discord.gg/M573Y6trRN" }],
     notes:
       "TH3-11 lower town hall learning, development and war, including CWL. Max games, clan capital and donations. New players, veterans, and alts are welcome, discord required Discord: Invite",
     hasFamily: true,
@@ -332,7 +360,10 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#2PYVUPV8",
     leader: "nku",
     members: 49,
-    socials: [{ label: "Subreddit", href: "https://www.reddit.com/r/redditfreeze" }],
+    socials: [
+      { label: "Subreddit", href: "https://www.reddit.com/r/redditfreeze" },
+      { label: "Discord", href: "https://discord.gg/peRQumh" },
+    ],
     notes: "TH7 Not rushed. Discord: Invite",
     hasFamily: false,
   },
@@ -343,7 +374,10 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#YU88PCR",
     leader: "Jerry",
     members: 49,
-    socials: [{ label: "Subreddit", href: "https://www.reddit.com/r/RedditIndy" }],
+    socials: [
+      { label: "Subreddit", href: "https://www.reddit.com/r/RedditIndy" },
+      { label: "Discord", href: "https://discord.gg/4QD6DAn" },
+    ],
     notes: "Th12+ Discord: Invite",
     hasFamily: false,
   },
@@ -358,6 +392,7 @@ export const SEED_CLANS: Array<SeedClan> = [
       { label: "Twitter", href: "https://www.twitter.com/Reddit_Upsilon" },
       { label: "YouTube", href: "https://www.youtube.com/channel/UCuh4b9hxHDgCHrhHkFymSmg" },
       { label: "Subreddit", href: "https://www.reddit.com/r/RedditUpsilon" },
+      { label: "Discord", href: "https://discord.gg/9xgX7Au" },
     ],
     notes:
       "Active TH12+ looking to grow w/ us and participate in competitive & arranged wars! Discord required Invite",
@@ -382,7 +417,7 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#LY2UJ02C",
     leader: "++boston++",
     members: 36,
-    socials: [],
+    socials: [{ label: "Discord", href: "https://discord.gg/UYpBPWy" }],
     notes:
       "All townhall levels welcome! Friendly casual clan. Apply in game with password. Discord: Invite",
     hasFamily: false,
@@ -394,7 +429,7 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#82U2UVU9",
     leader: "lukemc.20",
     members: 30,
-    socials: [],
+    socials: [{ label: "Discord", href: "https://discord.gg/WCeTgcDF7p" }],
     notes: "Th15+, non-rushed, casually competitive, 3x war/week. Say hello in our discord!",
     hasFamily: false,
   },
@@ -416,7 +451,7 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#9RPU22RU",
     leader: "Kettelbear",
     members: 37,
-    socials: [],
+    socials: [{ label: "Discord", href: "https://discord.gg/quP9dvscjH" }],
     notes: "TH12+, non-rushed heroes, 40/40 minimum. Discord: Invite",
     hasFamily: false,
   },
@@ -427,7 +462,7 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#8UG8UPLL",
     leader: "Gazbrewer",
     members: 42,
-    socials: [],
+    socials: [{ label: "Discord", href: "https://discord.gg/V8M5FyW" }],
     notes: "TH11+ Discord",
     hasFamily: false,
   },
@@ -438,7 +473,10 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#2JU0P82U",
     leader: "Maren",
     members: 44,
-    socials: [{ label: "Subreddit", href: "https://www.reddit.com/r/CocRedditPi" }],
+    socials: [
+      { label: "Subreddit", href: "https://www.reddit.com/r/CocRedditPi" },
+      { label: "Discord", href: "https://discord.gg/jpkeyvt" },
+    ],
     notes: "TH10+, Discord: Invite",
     hasFamily: false,
   },
@@ -449,7 +487,10 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#8YYRVUYC",
     leader: "Sarah",
     members: 45,
-    socials: [{ label: "Subreddit", href: "https://www.reddit.com/r/RedditLight" }],
+    socials: [
+      { label: "Subreddit", href: "https://www.reddit.com/r/RedditLight" },
+      { label: "Discord", href: "https://discord.gg/VNgvjvS" },
+    ],
     notes: "TH13+ Discord: Invite",
     hasFamily: false,
   },
@@ -460,7 +501,11 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#98QR9LJJ",
     leader: "Grognorator",
     members: 43,
-    socials: [{ label: "Website", href: "https://sites.google.com/view/reddit-iota" }],
+    socials: [
+      { label: "Website", href: "https://sites.google.com/view/reddit-iota" },
+      { label: "Requirements", href: "https://sites.google.com/view/reddit-iota/requirements" },
+      { label: "Discord", href: "https://discord.gg/ZFbKMP8" },
+    ],
     notes:
       "Adults Only. All TH Levels accepted. TH9+ recommended, TH10+ for CWL. Non-rushed/non-engineered. Complete Checklist. Discord Invite.",
     hasFamily: false,
@@ -472,7 +517,10 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#CU8YQYCG",
     leader: "DoggyBelly",
     members: 48,
-    socials: [{ label: "Clan Link", href: "https://clashofclans.com/clans/clan?clanTag=CU8YQYCG" }],
+    socials: [
+      { label: "Clan Link", href: "https://clashofclans.com/clans/clan?clanTag=CU8YQYCG" },
+      { label: "Discord", href: "https://discord.gg/C82tNZQ" },
+    ],
     notes:
       "Serious social war clan recruiting non-rushed TH10+ (with reasonable heroes). Please visit Discord server for more information. Rushed and lower TH's are welcome in Faceless Ninjas. Discord: Invite",
     hasFamily: false,
@@ -517,7 +565,7 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#9L2PRL0U",
     leader: "Mawbie",
     members: 47,
-    socials: [],
+    socials: [{ label: "Discord", href: "https://discord.gg/GkYNCqU" }],
     notes: "TH9+, Discord is mandatory. Discord: Invite",
     hasFamily: false,
   },
@@ -531,6 +579,7 @@ export const SEED_CLANS: Array<SeedClan> = [
     socials: [
       { label: "Twitter", href: "https://twitter.com/redditwhiskey" },
       { label: "Subreddit", href: "https://www.reddit.com/r/RedditWhiskey" },
+      { label: "Discord", href: "https://discord.gg/rNtt95A" },
     ],
     notes:
       "Th8 or higher. War troops upgraded to current TH lvl, heroes at least 1/2 max lvl of current TH. Discord: Invite",
@@ -544,7 +593,7 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#902PQVRL",
     leader: "Vincent D",
     members: 50,
-    socials: [],
+    socials: [{ label: "Discord", href: "https://discord.gg/Vmpd47C" }],
     notes: "TH9+, FWA/CWL Farming, No Downers! Mandatory Discord: Invite",
     hasFamily: false,
   },
@@ -555,7 +604,7 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#2922CY2R",
     leader: "BumblinMumbler",
     members: 50,
-    socials: [],
+    socials: [{ label: "Discord", href: "https://discord.gg/PEj9Bab" }],
     notes: "TH12+ FWA, also participates in CWL. Provide application through discord.",
     hasFamily: true,
   },
@@ -566,7 +615,7 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#2QG9GJVY9",
     leader: "DerEisenDracula",
     members: 50,
-    socials: [],
+    socials: [{ label: "Discord", href: "https://discord.gg/M573Y6trRN" }],
     notes: "Official FWA, 50v50 spins, TH13+, competitive CWL. Mandatory discord",
     hasFamily: false,
   },
@@ -577,7 +626,7 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#2YCLYPPL8",
     leader: "Peter’sBeard",
     members: 50,
-    socials: [],
+    socials: [{ label: "Discord", href: "https://discord.gg/T4Cv7Kd" }],
     notes:
       "GFL. th13s+; rushed bases allowed. Entry based on availability of spots for specific town halls. Apply via Discord: Invite",
     hasFamily: false,
@@ -589,7 +638,7 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#2QR20LPPQ",
     leader: "Knight",
     members: 50,
-    socials: [],
+    socials: [{ label: "Discord", href: "https://discord.gg/mQ3u9cps3G" }],
     notes: "Accepting TH12-17. GFL. Apply on Discord",
     hasFamily: false,
   },
@@ -600,7 +649,7 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#2YCLYPPL8",
     leader: "Knight",
     members: 50,
-    socials: [],
+    socials: [{ label: "Discord", href: "https://discord.gg/mQ3u9cps3G" }],
     notes: "Accepting TH12-17. GFL. Apply on Discord",
     hasFamily: false,
   },
@@ -611,7 +660,7 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#2GGCRC90",
     leader: "Josh",
     members: 50,
-    socials: [],
+    socials: [{ label: "Discord", href: "https://discord.gg/WJMzAk8Af2" }],
     notes: "TH14+, FWA + CWL. Join Rise Lounge if full. Mandatory Discord",
     hasFamily: false,
   },
@@ -622,7 +671,7 @@ export const SEED_CLANS: Array<SeedClan> = [
     tag: "#2Y9JU0UYV",
     leader: "Lv.99 Smoker",
     members: 50,
-    socials: [],
+    socials: [{ label: "Discord", href: "https://discord.gg/EXwqEyPEQ3" }],
     notes: "Official FWA. 50v50 wars. Lazy CWL. Recruiting TH13+. Discord mandatory",
     hasFamily: false,
   },
@@ -657,6 +706,7 @@ export const SEED_FAMILY_CLANS: Array<SeedFamilyClan> = [
     tag: "#RRJ0JUC",
     members: 45,
     contact: "Mr. Mac",
+    discordUrl: "https://discord.com/invite/6nSPwbQ",
     notes: "ALL TOWNHALL 13! Apply via Discord: Invite",
   },
   {
@@ -673,6 +723,7 @@ export const SEED_FAMILY_CLANS: Array<SeedFamilyClan> = [
     tag: "#GJ9PJYCV",
     members: 46,
     contact: "gromit",
+    discordUrl: "https://discord.gg/a7HePyP",
     notes:
       "All TH levels welcome (esp th9 and below). Rushed bases may be excluded from war. Discord: Invite",
   },
@@ -690,6 +741,7 @@ export const SEED_FAMILY_CLANS: Array<SeedFamilyClan> = [
     tag: "#288L8GQ2P",
     members: 33,
     contact: "lukemc.20",
+    discordUrl: "https://discord.gg/WCeTgcDF7p",
     notes:
       "Reddit Apex family clan, Th12+ rushed & alt accounts welcome! Say hello in our discord!",
   },
@@ -699,6 +751,7 @@ export const SEED_FAMILY_CLANS: Array<SeedFamilyClan> = [
     tag: "#29PVJU2R",
     members: 34,
     contact: "DerEisenDrache",
+    discordUrl: "https://discord.gg/M573Y6trRN",
     notes:
       "TH12+ war clan. Learn and master three-star war strategies at the mid-levels that will take you all the way to max Discord",
   },
@@ -708,6 +761,7 @@ export const SEED_FAMILY_CLANS: Array<SeedFamilyClan> = [
     tag: "#2YUOYORGO",
     members: 42,
     contact: "DerEisenDrache",
+    discordUrl: "https://discord.gg/M573Y6trRN",
     notes:
       "All TH levels welcome for continuous heroes down wars (that we win) and maxed games Discord",
   },
@@ -717,6 +771,7 @@ export const SEED_FAMILY_CLANS: Array<SeedFamilyClan> = [
     tag: "#J8JUUGP",
     members: 41,
     contact: "dun",
+    discordUrl: "https://discord.gg/M573Y6trRN",
     notes: "TH15+. Low-key, heroes down wars, but not for CWL. Discord.",
   },
   {
@@ -725,6 +780,7 @@ export const SEED_FAMILY_CLANS: Array<SeedFamilyClan> = [
     tag: "#GYR0RRJ",
     members: 39,
     contact: "Peter’sBeard",
+    discordUrl: "https://discord.gg/T4Cv7Kd",
     notes: "TH9-TH13s welcome. Discord: Invite",
   },
   {
@@ -733,6 +789,7 @@ export const SEED_FAMILY_CLANS: Array<SeedFamilyClan> = [
     tag: "#2Y09LV28",
     members: 46,
     contact: "Peter’sBeard",
+    discordUrl: "https://discord.gg/T4Cv7Kd",
     notes: "TH14-TH16s welcome. Discord: Invite",
   },
   {
@@ -741,6 +798,7 @@ export const SEED_FAMILY_CLANS: Array<SeedFamilyClan> = [
     tag: "#20CCR22U",
     members: 24,
     contact: "JerseyDiablo",
+    discordUrl: "https://discordapp.com/invite/9xgX7Au",
     notes:
       "Recruiting Non-Rushed, Active TH9s and up. TH9 minimum heroes 20/20 and Discord app. required. Part of the Reddit Upsilon-Rho-Jrs mini family. Discord server shared with Reddit Upsilon - Discord: Invite",
   },
@@ -750,6 +808,7 @@ export const SEED_FAMILY_CLANS: Array<SeedFamilyClan> = [
     tag: "#8JL9QP8Y",
     members: 28,
     contact: "JerseyDiablo",
+    discordUrl: "https://discord.gg/cUZH2qw",
     notes:
       "Recruiting Non-Rushed, Active TH8.5s (new TH9s without xbows placed) and up. Part of the Reddit Upsilon-Rho-Jrs mini family. Mandatory Discord: Invite",
   },
@@ -759,6 +818,7 @@ export const SEED_FAMILY_CLANS: Array<SeedFamilyClan> = [
     tag: "#GU8LQ2YJ",
     members: 44,
     contact: "Raijin",
+    discordUrl: "https://discord.gg/MtnwASTH7e",
     notes: "TH8+ Discord",
   },
   {
@@ -767,6 +827,7 @@ export const SEED_FAMILY_CLANS: Array<SeedFamilyClan> = [
     tag: "#LYPUC82Y",
     members: 44,
     contact: "Odin",
+    discordUrl: "https://discord.gg/u9jkT8U3hT",
     notes: "Accepting Competitive TH13-15. No in-game requests accepted. Apply through discord",
   },
   {
@@ -801,6 +862,7 @@ export const SEED_FAMILY_CLANS: Array<SeedFamilyClan> = [
     tag: "#2LG0ULP9Y",
     members: 44,
     contact: "Rainbow",
+    discordUrl: "https://discord.gg/vQCceeVJpW",
     notes: "AAAAAAAAAAAA TH11+ Discord",
   },
   {
@@ -809,6 +871,7 @@ export const SEED_FAMILY_CLANS: Array<SeedFamilyClan> = [
     tag: "#2GP282YUP",
     members: 37,
     contact: "Josh",
+    discordUrl: "https://discord.gg/WJMzAk8Af2",
     notes: "Overflow clan for Reddit Rise. Low-stakes, War/CWL. Discord",
   },
   {
@@ -817,6 +880,7 @@ export const SEED_FAMILY_CLANS: Array<SeedFamilyClan> = [
     tag: "#2QLL9LOJO",
     members: 39,
     contact: "Knight",
+    discordUrl: "https://discord.gg/mQ3u9cps3G",
     notes: "Progressing TH16s. Apply on Discord",
   },
   {
@@ -825,6 +889,7 @@ export const SEED_FAMILY_CLANS: Array<SeedFamilyClan> = [
     tag: "#VPVPC080",
     members: 48,
     contact: "Knight",
+    discordUrl: "https://discord.gg/mQ3u9cps3G",
     notes: "TH15 and new TH16s. Non-Rushed Heroes, Lab, Defenses. Apply on Discord",
   },
   {
@@ -833,6 +898,7 @@ export const SEED_FAMILY_CLANS: Array<SeedFamilyClan> = [
     tag: "#92GC0RUL",
     members: 49,
     contact: "Knight",
+    discordUrl: "https://discord.gg/mQ3u9cps3G",
     notes: "TH13.5-14. Non-Rushed Heroes, Lab, Defenses. Apply on Discord",
   },
   {
@@ -841,6 +907,7 @@ export const SEED_FAMILY_CLANS: Array<SeedFamilyClan> = [
     tag: "#29QLY92Y2",
     members: 44,
     contact: "Knight",
+    discordUrl: "https://discord.gg/mQ3u9cps3G",
     notes: "TH12-13. Non-Rushed Heroes, Lab, Defenses. Apply on Discord",
   },
   {
@@ -849,6 +916,7 @@ export const SEED_FAMILY_CLANS: Array<SeedFamilyClan> = [
     tag: "#2G2LJUYGV",
     members: 48,
     contact: "Knight",
+    discordUrl: "https://discord.gg/mQ3u9cps3G",
     notes: "TH10-12. Non-Rushed Heroes, Lab, Defenses. Apply on Discord",
   },
 ];

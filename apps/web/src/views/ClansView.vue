@@ -1,10 +1,23 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
-import { useRoute } from "vue-router";
-import { Check, ChevronDown, Copy, ExternalLink, Search } from "lucide-vue-next";
+import { RouterLink, useRoute } from "vue-router";
+import {
+  ArrowDown,
+  ArrowUp,
+  Check,
+  ChevronDown,
+  Copy,
+  Download,
+  ExternalLink,
+  Search,
+} from "lucide-vue-next";
 import StatusPill from "@/components/ui/StatusPill.vue";
 import { buildInGameClanUrl, useClansStore } from "@/stores/clans";
 import type { ClanCategory, RecruitmentStatus } from "@/stores/clans";
+import { clansToCsv, clansToMarkdown } from "@/utils/clanExport";
+
+type SortKey = "name" | "members" | "level" | "status";
+type SortDir = "asc" | "desc";
 
 const route = useRoute();
 const clansStore = useClansStore();
@@ -12,10 +25,14 @@ const clansStore = useClansStore();
 const searchQuery = ref("");
 const activeCategory = ref<"All" | ClanCategory>("All");
 const activeStatus = ref<"all" | RecruitmentStatus>("all");
+const sortKey = ref<SortKey>("name");
+const sortDir = ref<SortDir>("asc");
 const expandedIds = ref<Set<string>>(new Set());
 const copiedTag = ref<string | null>(null);
+const copiedMarkdown = ref(false);
 
 let copyResetTimer: ReturnType<typeof setTimeout> | null = null;
+let markdownResetTimer: ReturnType<typeof setTimeout> | null = null;
 
 const STATUS_FILTERS: Array<{ value: "all" | RecruitmentStatus; label: string }> = [
   { value: "all", label: "All" },
@@ -23,6 +40,12 @@ const STATUS_FILTERS: Array<{ value: "all" | RecruitmentStatus; label: string }>
   { value: "contact", label: "Contact" },
   { value: "closed", label: "Not accepting" },
 ];
+
+const STATUS_RANK: Record<RecruitmentStatus, number> = {
+  open: 0,
+  contact: 1,
+  closed: 2,
+};
 
 onMounted(() => {
   void clansStore.fetchDirectory();
@@ -43,7 +66,7 @@ watch(
 
 const filteredClans = computed(() => {
   const query = searchQuery.value.trim().toLowerCase();
-  return clansStore.clans.filter((clan) => {
+  const filtered = clansStore.clans.filter((clan) => {
     if (activeCategory.value !== "All" && clan.category !== activeCategory.value) {
       return false;
     }
@@ -60,7 +83,57 @@ const filteredClans = computed(() => {
       clan.notes.toLowerCase().includes(query)
     );
   });
+
+  const factor = sortDir.value === "asc" ? 1 : -1;
+  return [...filtered].sort((a, b) => {
+    switch (sortKey.value) {
+      case "members":
+        return (a.members - b.members) * factor;
+      case "level":
+        return ((a.clanLevel ?? -1) - (b.clanLevel ?? -1)) * factor;
+      case "status":
+        return (STATUS_RANK[a.status] - STATUS_RANK[b.status]) * factor;
+      case "name":
+      default:
+        return a.name.localeCompare(b.name) * factor;
+    }
+  });
 });
+
+function toggleSort(key: SortKey) {
+  if (sortKey.value === key) {
+    sortDir.value = sortDir.value === "asc" ? "desc" : "asc";
+  } else {
+    sortKey.value = key;
+    sortDir.value = key === "members" || key === "level" ? "desc" : "asc";
+  }
+}
+
+function getAriaSort(key: SortKey): "ascending" | "descending" | "none" {
+  if (sortKey.value !== key) {
+    return "none";
+  }
+  return sortDir.value === "asc" ? "ascending" : "descending";
+}
+
+function handleMobileSortChange(event: Event) {
+  const target: unknown = event.target;
+  if (
+    typeof target !== "object" ||
+    target === null ||
+    !("value" in target) ||
+    typeof target.value !== "string"
+  ) {
+    return;
+  }
+  const [key, dir] = target.value.split(":");
+  if (key === "name" || key === "members" || key === "level" || key === "status") {
+    sortKey.value = key;
+  }
+  if (dir === "asc" || dir === "desc") {
+    sortDir.value = dir;
+  }
+}
 
 function toggleNotes(id: string) {
   const next = new Set(expandedIds.value);
@@ -88,6 +161,37 @@ async function copyTag(tag: string) {
     }, 1800);
   } catch {
     copiedTag.value = null;
+  }
+}
+
+function handleExportCsv() {
+  const csv = clansToCsv(filteredClans.value);
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `rcs-clans-${clansStore.lastUpdated}.csv`;
+  document.body.append(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+async function handleCopyMarkdown() {
+  const md = clansToMarkdown(filteredClans.value);
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      await navigator.clipboard.writeText(md);
+    }
+    copiedMarkdown.value = true;
+    if (markdownResetTimer) {
+      clearTimeout(markdownResetTimer);
+    }
+    markdownResetTimer = setTimeout(() => {
+      copiedMarkdown.value = false;
+    }, 2000);
+  } catch {
+    copiedMarkdown.value = false;
   }
 }
 </script>
@@ -135,6 +239,37 @@ async function copyTag(tag: string) {
             {{ filter.label }}
           </button>
         </div>
+
+        <div class="export-actions">
+          <button type="button" class="btn btn-secondary btn-sm" @click="handleExportCsv">
+            <Download :size="14" aria-hidden="true" />
+            <span>Export CSV</span>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" @click="handleCopyMarkdown">
+            <Check v-if="copiedMarkdown" :size="14" aria-hidden="true" />
+            <Copy v-else :size="14" aria-hidden="true" />
+            <span>{{ copiedMarkdown ? "Copied Markdown" : "Copy Markdown" }}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Sort Control -->
+      <div class="mobile-sort-bar">
+        <label class="mobile-sort-label">
+          <span class="mono-label">Sort by</span>
+          <select
+            class="mobile-sort-select"
+            :value="`${sortKey}:${sortDir}`"
+            @change="handleMobileSortChange"
+          >
+            <option value="name:asc">Name (A–Z)</option>
+            <option value="name:desc">Name (Z–A)</option>
+            <option value="members:desc">Members (High–Low)</option>
+            <option value="members:asc">Members (Low–High)</option>
+            <option value="level:desc">Level (High–Low)</option>
+            <option value="status:asc">Status (Open first)</option>
+          </select>
+        </label>
       </div>
 
       <!-- Category tabs -->
@@ -171,12 +306,68 @@ async function copyTag(tag: string) {
           </caption>
           <thead>
             <tr>
-              <th scope="col">Clan</th>
+              <th scope="col" :aria-sort="getAriaSort('name')">
+                <button type="button" class="sort-btn" @click="toggleSort('name')">
+                  <span>Clan</span>
+                  <ArrowUp
+                    v-if="sortKey === 'name' && sortDir === 'asc'"
+                    :size="12"
+                    aria-hidden="true"
+                  />
+                  <ArrowDown
+                    v-else-if="sortKey === 'name' && sortDir === 'desc'"
+                    :size="12"
+                    aria-hidden="true"
+                  />
+                </button>
+              </th>
               <th scope="col">Tag</th>
               <th scope="col">Leader</th>
-              <th scope="col">Members</th>
-              <th scope="col">Status</th>
-              <th scope="col">Family</th>
+              <th scope="col" :aria-sort="getAriaSort('members')">
+                <button type="button" class="sort-btn" @click="toggleSort('members')">
+                  <span>Members</span>
+                  <ArrowUp
+                    v-if="sortKey === 'members' && sortDir === 'asc'"
+                    :size="12"
+                    aria-hidden="true"
+                  />
+                  <ArrowDown
+                    v-else-if="sortKey === 'members' && sortDir === 'desc'"
+                    :size="12"
+                    aria-hidden="true"
+                  />
+                </button>
+              </th>
+              <th scope="col" :aria-sort="getAriaSort('level')">
+                <button type="button" class="sort-btn" @click="toggleSort('level')">
+                  <span>Level</span>
+                  <ArrowUp
+                    v-if="sortKey === 'level' && sortDir === 'asc'"
+                    :size="12"
+                    aria-hidden="true"
+                  />
+                  <ArrowDown
+                    v-else-if="sortKey === 'level' && sortDir === 'desc'"
+                    :size="12"
+                    aria-hidden="true"
+                  />
+                </button>
+              </th>
+              <th scope="col" :aria-sort="getAriaSort('status')">
+                <button type="button" class="sort-btn" @click="toggleSort('status')">
+                  <span>Status</span>
+                  <ArrowUp
+                    v-if="sortKey === 'status' && sortDir === 'asc'"
+                    :size="12"
+                    aria-hidden="true"
+                  />
+                  <ArrowDown
+                    v-else-if="sortKey === 'status' && sortDir === 'desc'"
+                    :size="12"
+                    aria-hidden="true"
+                  />
+                </button>
+              </th>
               <th scope="col">Socials</th>
               <th scope="col"><span class="visually-hidden">Notes</span></th>
             </tr>
@@ -185,11 +376,27 @@ async function copyTag(tag: string) {
             <template v-for="clan in filteredClans" :key="clan.id">
               <tr>
                 <td>
-                  <div class="clan-cell-name">{{ clan.name }}</div>
-                  <div class="clan-cell-cat">
-                    <span>{{ clan.category }}</span>
-                    <span v-if="clan.clanLevel !== null"> · Lv {{ clan.clanLevel }}</span>
-                    <span v-if="clan.warLeague"> · {{ clan.warLeague }}</span>
+                  <div class="clan-cell-main">
+                    <img
+                      v-if="clan.badgeUrl"
+                      :src="clan.badgeUrl"
+                      :alt="`${clan.name} badge`"
+                      class="clan-badge-sm"
+                    />
+                    <div class="clan-cell-text">
+                      <RouterLink :to="`/clans/${clan.slug}`" class="clan-name-link">
+                        {{ clan.name }}
+                      </RouterLink>
+                      <div class="clan-cell-meta">
+                        <span class="clan-cell-cat">{{ clan.category }}</span>
+                        <span v-if="clan.warLeague" class="meta-chip mono">{{
+                          clan.warLeague
+                        }}</span>
+                        <a v-if="clan.hasFamily" href="#family-clans" class="family-badge"
+                          >Family</a
+                        >
+                      </div>
+                    </div>
                   </div>
                 </td>
                 <td class="mono">
@@ -215,6 +422,9 @@ async function copyTag(tag: string) {
                 </td>
                 <td>{{ clan.leader }}</td>
                 <td class="mono">{{ clan.members }}/50</td>
+                <td class="mono cell-muted">
+                  {{ clan.clanLevel !== null ? clan.clanLevel : "—" }}
+                </td>
                 <td>
                   <StatusPill
                     :status="clan.status"
@@ -226,10 +436,6 @@ async function copyTag(tag: string) {
                           : 'Closed'
                     "
                   />
-                </td>
-                <td>
-                  <a v-if="clan.hasFamily" href="#family-clans" class="family-link">Family</a>
-                  <span v-else class="cell-muted">—</span>
                 </td>
                 <td>
                   <div v-if="clan.socials.length > 0" class="social-links">
@@ -284,26 +490,38 @@ async function copyTag(tag: string) {
       <div class="mobile-cards">
         <article v-for="clan in filteredClans" :key="clan.id" class="clan-card">
           <div class="clan-card-top">
-            <div>
-              <h2>{{ clan.name }}</h2>
-              <div class="tag-actions">
-                <a
-                  :href="buildInGameClanUrl(clan.tag)"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="mono clan-card-tag tag-link"
-                >
-                  {{ clan.tag }}
-                </a>
-                <button
-                  type="button"
-                  class="icon-btn icon-btn--mobile"
-                  :aria-label="`Copy tag ${clan.tag}`"
-                  @click="copyTag(clan.tag)"
-                >
-                  <Check v-if="copiedTag === clan.tag" :size="15" aria-hidden="true" />
-                  <Copy v-else :size="15" aria-hidden="true" />
-                </button>
+            <div class="clan-card-identity">
+              <img
+                v-if="clan.badgeUrl"
+                :src="clan.badgeUrl"
+                :alt="`${clan.name} badge`"
+                class="clan-badge-sm"
+              />
+              <div>
+                <h2>
+                  <RouterLink :to="`/clans/${clan.slug}`" class="clan-name-link">
+                    {{ clan.name }}
+                  </RouterLink>
+                </h2>
+                <div class="tag-actions">
+                  <a
+                    :href="buildInGameClanUrl(clan.tag)"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="mono clan-card-tag tag-link"
+                  >
+                    {{ clan.tag }}
+                  </a>
+                  <button
+                    type="button"
+                    class="icon-btn icon-btn--mobile"
+                    :aria-label="`Copy tag ${clan.tag}`"
+                    @click="copyTag(clan.tag)"
+                  >
+                    <Check v-if="copiedTag === clan.tag" :size="15" aria-hidden="true" />
+                    <Copy v-else :size="15" aria-hidden="true" />
+                  </button>
+                </div>
               </div>
             </div>
             <StatusPill
@@ -327,6 +545,12 @@ async function copyTag(tag: string) {
               <dd class="mono">{{ clan.members }}/50</dd>
             </div>
           </dl>
+          <div v-if="clan.clanLevel !== null || clan.warLeague" class="clan-card-chips">
+            <span v-if="clan.clanLevel !== null" class="meta-chip mono"
+              >Lv {{ clan.clanLevel }}</span
+            >
+            <span v-if="clan.warLeague" class="meta-chip mono">{{ clan.warLeague }}</span>
+          </div>
           <p v-if="clan.notes" class="clan-card-notes">{{ clan.notes }}</p>
           <div v-if="clan.socials.length > 0 || clan.hasFamily" class="clan-card-links">
             <a v-if="clan.hasFamily" href="#family-clans" class="family-link">Family clans</a>
@@ -366,6 +590,7 @@ async function copyTag(tag: string) {
                 <th scope="col">Clan Tag</th>
                 <th scope="col">Members</th>
                 <th scope="col">Contact</th>
+                <th scope="col">Discord</th>
                 <th scope="col">Notes</th>
               </tr>
             </thead>
@@ -401,6 +626,19 @@ async function copyTag(tag: string) {
                 </td>
                 <td class="mono">{{ family.members }}/50</td>
                 <td>{{ family.contact }}</td>
+                <td>
+                  <a
+                    v-if="family.discordUrl"
+                    :href="family.discordUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="social-link"
+                  >
+                    <span>Discord</span>
+                    <ExternalLink :size="12" aria-hidden="true" />
+                  </a>
+                  <span v-else class="cell-muted">—</span>
+                </td>
                 <td class="cell-muted">{{ family.notes || "—" }}</td>
               </tr>
             </tbody>
@@ -460,7 +698,7 @@ async function copyTag(tag: string) {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-3);
   margin-bottom: var(--space-4);
 }
 
@@ -468,8 +706,8 @@ async function copyTag(tag: string) {
   position: relative;
   display: flex;
   align-items: center;
-  flex: 1 1 280px;
-  max-width: 420px;
+  flex: 1 1 260px;
+  max-width: 380px;
 }
 
 .search-icon {
@@ -491,13 +729,20 @@ async function copyTag(tag: string) {
   font-size: 0.9375rem;
 }
 
-.search-input:focus {
+.search-input:focus,
+.mobile-sort-select:focus {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
   border-color: var(--brand-pressed);
 }
 
 .status-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.export-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
@@ -530,6 +775,29 @@ async function copyTag(tag: string) {
   background: var(--surface-3);
   border-color: var(--border-strong);
   color: var(--text-strong);
+}
+
+.mobile-sort-bar {
+  display: none;
+  margin-bottom: var(--space-4);
+}
+
+.mobile-sort-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.mobile-sort-select {
+  flex: 1;
+  height: 44px;
+  padding: 0 var(--space-3);
+  background: var(--surface-2);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  color: var(--text-strong);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
 }
 
 .category-tabs {
@@ -603,6 +871,24 @@ async function copyTag(tag: string) {
   white-space: nowrap;
 }
 
+.sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.sort-btn:hover {
+  color: var(--text-strong);
+}
+
 .data-table td {
   padding: var(--space-3) var(--space-4);
   border-bottom: 1px solid var(--border-subtle);
@@ -617,15 +903,71 @@ async function copyTag(tag: string) {
   background: var(--surface-hover);
 }
 
+.clan-cell-main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.clan-badge-sm {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.clan-cell-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.clan-name-link {
+  font-weight: 600;
+  color: var(--text-strong);
+  text-decoration: none;
+}
+
+.clan-name-link:hover {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .clan-cell-name {
   font-weight: 600;
   color: var(--text-strong);
+}
+
+.clan-cell-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 .clan-cell-cat,
 .cell-muted {
   color: var(--text-muted);
   font-size: 0.8125rem;
+}
+
+.meta-chip {
+  padding: 1px 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.family-badge {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .tag-actions {
@@ -762,6 +1104,12 @@ async function copyTag(tag: string) {
   gap: var(--space-3);
 }
 
+.clan-card-identity {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
 .clan-card-top h2 {
   font-size: 1.125rem;
 }
@@ -781,6 +1129,12 @@ async function copyTag(tag: string) {
   margin: 2px 0 0;
   font-size: 0.875rem;
   color: var(--text-strong);
+}
+
+.clan-card-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 
 .clan-card-notes {
@@ -815,6 +1169,10 @@ async function copyTag(tag: string) {
 
   .page-meta {
     align-items: flex-start;
+  }
+
+  .mobile-sort-bar {
+    display: block;
   }
 
   .desktop-table {

@@ -8,6 +8,14 @@ export interface DiscordProviderConfig {
   adminRoleIds: Array<string>;
 }
 
+export interface RedditProviderConfig {
+  clientId: string;
+  clientSecret: string;
+  redirectUri: string;
+  userAgent: string;
+  adminUsernames: Array<string>;
+}
+
 function parseList(raw: string | undefined): Array<string> {
   if (!raw) {
     return [];
@@ -38,6 +46,7 @@ export class AuthConfigService {
   readonly sessionSecret: string;
   readonly sessionTtlSeconds: number;
   readonly discord: DiscordProviderConfig;
+  readonly reddit: RedditProviderConfig;
 
   constructor() {
     this.port = Number(process.env.PORT ?? "3000");
@@ -52,6 +61,16 @@ export class AuthConfigService {
         process.env.DISCORD_REDIRECT_URI ?? "http://localhost:3000/api/auth/discord/callback",
       rcsGuildId: process.env.DISCORD_RCS_GUILD_ID ?? "",
       adminRoleIds: parseList(process.env.DISCORD_ADMIN_ROLE_IDS),
+    };
+    this.reddit = {
+      clientId: process.env.REDDIT_OAUTH_CLIENT_ID ?? "",
+      clientSecret: process.env.REDDIT_OAUTH_CLIENT_SECRET ?? "",
+      redirectUri:
+        process.env.REDDIT_OAUTH_REDIRECT_URI ?? "http://localhost:3000/api/auth/reddit/callback",
+      userAgent: process.env.REDDIT_USER_AGENT ?? "rcs-clans-app/1.0 (by /r/RedditClanSystem)",
+      adminUsernames: parseList(process.env.REDDIT_ADMIN_USERNAMES).map((name) =>
+        name.toLowerCase().replace(/^u\//, ""),
+      ),
     };
   }
 }

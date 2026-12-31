@@ -1,4 +1,4 @@
-import { Controller, Get, Inject } from "@nestjs/common";
+import { Controller, Get, Inject, Param } from "@nestjs/common";
 import { ClansService } from "./clans.service";
 
 @Controller()
@@ -8,6 +8,11 @@ export class ClansController {
   @Get("clans")
   getDirectory() {
     return this.clans.getDirectory();
+  }
+
+  @Get("clans/:slug")
+  getClanBySlug(@Param("slug") slug: string) {
+    return this.clans.getClanBySlug(slug);
   }
 
   @Get("family-clans")

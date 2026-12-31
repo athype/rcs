@@ -49,6 +49,23 @@ export class ClansService {
     };
   }
 
+  async getClanBySlug(slug: string) {
+    const clan = await this.prisma.clan.findUnique({ where: { slug } });
+    if (!clan) {
+      throw new NotFoundException(`Clan not found: ${slug}`);
+    }
+    const familyClans = await this.prisma.familyClan.findMany({
+      where: {
+        OR: [{ homeClanId: clan.id }, { homeClanName: { equals: clan.name, mode: "insensitive" } }],
+      },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+    });
+    return {
+      clan: toClanDto(clan),
+      familyClans: familyClans.map(toFamilyClanDto),
+    };
+  }
+
   async listFamilyClans() {
     const familyClans = await this.prisma.familyClan.findMany({
       orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
@@ -139,6 +156,7 @@ export class ClansService {
         tag: input.tag,
         members: input.members,
         contact: input.contact,
+        discordUrl: input.discordUrl,
         notes: input.notes,
       },
     });
@@ -167,6 +185,9 @@ export class ClansService {
     }
     if (input.contact !== undefined) {
       data.contact = input.contact;
+    }
+    if (input.discordUrl !== undefined) {
+      data.discordUrl = input.discordUrl;
     }
     if (input.notes !== undefined) {
       data.notes = input.notes;

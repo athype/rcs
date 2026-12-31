@@ -6,6 +6,7 @@ import { SessionAuthGuard } from "./guards/session-auth.guard";
 import { DiscordOAuthProvider } from "./providers/discord-oauth.provider";
 import { OAUTH_PROVIDERS } from "./providers/oauth-provider.interface";
 import { OAuthProviderRegistry } from "./providers/oauth-provider.registry";
+import { RedditOAuthProvider } from "./providers/reddit-oauth.provider";
 import { SessionService } from "./session.service";
 
 @Module({
@@ -16,11 +17,12 @@ import { SessionService } from "./session.service";
     SessionAuthGuard,
     RolesGuard,
     DiscordOAuthProvider,
+    RedditOAuthProvider,
     {
       provide: OAUTH_PROVIDERS,
       // Register additional OAuth providers here to expose them automatically.
-      useFactory: (discord: DiscordOAuthProvider) => [discord],
-      inject: [DiscordOAuthProvider],
+      useFactory: (discord: DiscordOAuthProvider, reddit: RedditOAuthProvider) => [discord, reddit],
+      inject: [DiscordOAuthProvider, RedditOAuthProvider],
     },
     OAuthProviderRegistry,
   ],

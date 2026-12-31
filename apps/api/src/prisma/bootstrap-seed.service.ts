@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import type { OnApplicationBootstrap } from "@nestjs/common";
-import { normalizeClanTag, slugifyName } from "../clans/clans.types";
+import { normalizeClanTag, parseSocialLinks, slugifyName } from "../clans/clans.types";
 import { PrismaService } from "./prisma.service";
 import { SEED_CLANS, SEED_FAMILY_CLANS, SEED_WIKI_PAGES } from "./seed-data";
 
@@ -10,6 +10,11 @@ export interface BootstrapSeedResult {
   clansSeeded: number;
   familyClansSeeded: number;
   wikiPagesSeeded: number;
+  linksBackfilled: number;
+}
+
+function isDiscordHref(href: string): boolean {
+  return /discord(app)?\.(gg|com|me)/i.test(href);
 }
 
 @Injectable()
@@ -31,6 +36,7 @@ export class BootstrapSeedService implements OnApplicationBootstrap {
       let clansSeeded = 0;
       let familyClansSeeded = 0;
       let wikiPagesSeeded = 0;
+      let linksBackfilled = 0;
 
       const clanCount = await this.prisma.clan.count();
       if (clanCount === 0) {
@@ -72,6 +78,7 @@ export class BootstrapSeedService implements OnApplicationBootstrap {
                 tag: normalizeClanTag(family.tag),
                 members: family.members,
                 contact: family.contact,
+                discordUrl: family.discordUrl ?? null,
                 notes: family.notes,
                 sortOrder: index,
               },
@@ -84,7 +91,10 @@ export class BootstrapSeedService implements OnApplicationBootstrap {
           `Auto-seeded ${clansSeeded} verified clans and ${familyClansSeeded} family clans.`,
         );
       } else {
-        this.logger.log(`Skipping clan auto-seed (${clanCount} clans already present).`);
+        linksBackfilled += await this.backfillMissingDiscordLinks();
+        this.logger.log(
+          `Skipping clan auto-seed (${clanCount} clans already present; backfilled ${linksBackfilled} missing Discord link(s)).`,
+        );
       }
 
       const wikiCount = await this.prisma.wikiPage.count();
@@ -110,9 +120,69 @@ export class BootstrapSeedService implements OnApplicationBootstrap {
         this.logger.log(`Skipping wiki auto-seed (${wikiCount} pages already present).`);
       }
 
-      return { clansSeeded, familyClansSeeded, wikiPagesSeeded };
+      return { clansSeeded, familyClansSeeded, wikiPagesSeeded, linksBackfilled };
     } finally {
       await this.prisma.$executeRaw`SELECT pg_advisory_unlock(${SEED_ADVISORY_LOCK_ID})`;
     }
+  }
+
+  private async backfillMissingDiscordLinks(): Promise<number> {
+    let updated = 0;
+
+    for (const [index, seedClan] of SEED_CLANS.entries()) {
+      const discordSeed = seedClan.socials.find((item) => isDiscordHref(item.href));
+      if (!discordSeed) {
+        continue;
+      }
+
+      const baseSlug = slugifyName(seedClan.name);
+      const slug = baseSlug.length > 0 ? baseSlug : `clan-${index + 1}`;
+      const existing = await this.prisma.clan.findUnique({
+        where: { slug },
+        select: { id: true, socials: true },
+      });
+      if (!existing) {
+        continue;
+      }
+
+      const existingSocials = parseSocialLinks(existing.socials);
+      if (existingSocials.some((item) => isDiscordHref(item.href))) {
+        continue;
+      }
+
+      const merged = [
+        ...existingSocials.map((item) => ({ label: item.label, href: item.href })),
+        { label: discordSeed.label, href: discordSeed.href },
+      ];
+      await this.prisma.clan.update({
+        where: { id: existing.id },
+        data: { socials: merged },
+      });
+      updated += 1;
+    }
+
+    for (const [index, seedFamily] of SEED_FAMILY_CLANS.entries()) {
+      if (!seedFamily.discordUrl) {
+        continue;
+      }
+
+      const baseSlug = slugifyName(seedFamily.name);
+      const slug = baseSlug.length > 0 ? baseSlug : `family-${index + 1}`;
+      const existing = await this.prisma.familyClan.findUnique({
+        where: { slug },
+        select: { id: true, discordUrl: true },
+      });
+      if (!existing || existing.discordUrl) {
+        continue;
+      }
+
+      await this.prisma.familyClan.update({
+        where: { id: existing.id },
+        data: { discordUrl: seedFamily.discordUrl },
+      });
+      updated += 1;
+    }
+
+    return updated;
   }
 }

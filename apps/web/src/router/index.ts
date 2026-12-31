@@ -34,6 +34,12 @@ const router = createRouter({
           meta: { title: "Clan Directory" },
         },
         {
+          path: "clans/:slug",
+          name: "clan-detail",
+          component: () => import("@/views/ClanDetailView.vue"),
+          meta: { title: "Clan Details" },
+        },
+        {
           path: "wiki",
           name: "wiki",
           component: () => import("@/views/WikiView.vue"),

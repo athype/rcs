@@ -24,6 +24,7 @@ function emptyForm(): FamilyClanMutationPayload {
     tag: "#",
     members: 0,
     contact: "",
+    discordUrl: "",
     notes: "",
   };
 }
@@ -66,6 +67,7 @@ function openEditDrawer(family: FamilyClan) {
     tag: family.tag,
     members: family.members,
     contact: family.contact,
+    discordUrl: family.discordUrl ?? "",
     notes: family.notes,
   };
   initialSnapshot.value = JSON.stringify(form.value);
@@ -83,6 +85,7 @@ async function handleSave() {
       tag: form.value.tag.trim(),
       members: Number(form.value.members),
       contact: form.value.contact.trim(),
+      discordUrl: (form.value.discordUrl ?? "").trim(),
       notes: form.value.notes.trim(),
     };
     if (editingId.value) {
@@ -234,6 +237,16 @@ async function handleConfirmDelete() {
         <label class="field">
           <span class="field-label">Contact</span>
           <input v-model="form.contact" type="text" class="control-input" required />
+        </label>
+
+        <label class="field">
+          <span class="field-label">Discord invite URL</span>
+          <input
+            v-model="form.discordUrl"
+            type="url"
+            class="control-input"
+            placeholder="https://discord.gg/..."
+          />
         </label>
 
         <label class="field">

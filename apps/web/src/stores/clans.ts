@@ -43,6 +43,7 @@ export interface FamilyClan {
   members: number;
   clanLevel: number | null;
   contact: string;
+  discordUrl: string | null;
   notes: string;
   lastCocSyncAt: string | null;
 }
@@ -65,6 +66,7 @@ export interface FamilyClanMutationPayload {
   tag: string;
   members: number;
   contact: string;
+  discordUrl?: string;
   notes: string;
 }
 
@@ -207,6 +209,7 @@ function parseFamilyClan(raw: unknown): FamilyClan | null {
     members: raw.members,
     clanLevel: "clanLevel" in raw && typeof raw.clanLevel === "number" ? raw.clanLevel : null,
     contact: raw.contact,
+    discordUrl: "discordUrl" in raw && typeof raw.discordUrl === "string" ? raw.discordUrl : null,
     notes: "notes" in raw && typeof raw.notes === "string" ? raw.notes : "",
     lastCocSyncAt:
       "lastCocSyncAt" in raw && typeof raw.lastCocSyncAt === "string" ? raw.lastCocSyncAt : null,
@@ -300,6 +303,7 @@ const FALLBACK_FAMILY_CLANS: Array<FamilyClan> = [
     members: 39,
     clanLevel: null,
     contact: "Knight",
+    discordUrl: "https://discord.gg/mQ3u9cps3G",
     notes: "Progressing TH16s. Apply on Discord.",
     lastCocSyncAt: null,
   },
@@ -471,6 +475,50 @@ export const useClansStore = defineStore("clans", () => {
     familyClans.value = familyClans.value.filter((item) => item.id !== id);
   }
 
+  async function fetchClanBySlug(
+    slug: string,
+  ): Promise<{ clan: ClanSummary; familyClans: Array<FamilyClan> } | null> {
+    try {
+      const response = await fetch(`${API_BASE}/clans/${encodeURIComponent(slug)}`, {
+        credentials: "include",
+      });
+      if (response.status === 404) {
+        return null;
+      }
+      if (response.ok) {
+        const data: unknown = await response.json();
+        if (typeof data === "object" && data !== null && "clan" in data) {
+          const parsedClan = parseClan(data.clan);
+          if (parsedClan) {
+            const parsedFamily =
+              "familyClans" in data && Array.isArray(data.familyClans)
+                ? data.familyClans
+                    .map(parseFamilyClan)
+                    .filter((item): item is FamilyClan => item !== null)
+                : [];
+            return { clan: parsedClan, familyClans: parsedFamily };
+          }
+        }
+      }
+    } catch {
+      // Fallback to local store snapshot below when API is unreachable
+    }
+
+    if (!loaded.value) {
+      await fetchDirectory();
+    }
+    const localClan = clans.value.find((item) => item.slug === slug);
+    if (!localClan) {
+      return null;
+    }
+    const localFamily = familyClans.value.filter(
+      (item) =>
+        item.homeClanId === localClan.id ||
+        item.homeClan.toLowerCase() === localClan.name.toLowerCase(),
+    );
+    return { clan: localClan, familyClans: localFamily };
+  }
+
   return {
     clans,
     familyClans,
@@ -485,6 +533,7 @@ export const useClansStore = defineStore("clans", () => {
     openCount,
     countByCategory,
     fetchDirectory,
+    fetchClanBySlug,
     createClan,
     updateClan,
     deleteClan,

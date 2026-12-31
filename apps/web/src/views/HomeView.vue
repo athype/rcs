@@ -88,10 +88,18 @@ const WIKI_RESOURCES = [
           </div>
           <ul class="board-list">
             <li v-for="clan in clansStore.clans.slice(0, 4)" :key="clan.id" class="board-row">
-              <div class="board-clan-info">
-                <span class="board-clan-name">{{ clan.name }}</span>
-                <span class="mono board-clan-tag">{{ clan.tag }}</span>
-              </div>
+              <RouterLink :to="`/clans/${clan.slug}`" class="board-clan-link">
+                <img
+                  v-if="clan.badgeUrl"
+                  :src="clan.badgeUrl"
+                  :alt="`${clan.name} badge`"
+                  class="board-clan-badge"
+                />
+                <div class="board-clan-info">
+                  <span class="board-clan-name">{{ clan.name }}</span>
+                  <span class="mono board-clan-tag">{{ clan.tag }}</span>
+                </div>
+              </RouterLink>
               <StatusPill
                 :status="clan.status"
                 :label="
@@ -334,6 +342,26 @@ const WIKI_RESOURCES = [
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
   border-bottom: 1px solid var(--border-subtle);
+}
+
+.board-clan-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  text-decoration: none;
+  color: inherit;
+}
+
+.board-clan-link:hover .board-clan-name {
+  color: var(--link);
+}
+
+.board-clan-badge {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  flex-shrink: 0;
 }
 
 .board-clan-info {

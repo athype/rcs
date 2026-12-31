@@ -41,6 +41,7 @@ describe("reddit-wiki-sync markdown generator", () => {
         members: 39,
         clanLevel: 20,
         contact: "Knight",
+        discordUrl: null,
         notes: "Progressing TH16s",
         sortOrder: 0,
         lastCocSyncAt: null,

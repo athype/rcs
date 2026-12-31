@@ -58,6 +58,7 @@ model FamilyClan {
   members       Int       @default(0)
   clanLevel     Int?
   contact       String
+  discordUrl    String?
   notes         String    @default("")
   sortOrder     Int       @default(0)
   lastCocSyncAt DateTime?
