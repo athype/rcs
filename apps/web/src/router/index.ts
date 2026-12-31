@@ -4,6 +4,7 @@ import PublicLayout from "@/layouts/PublicLayout.vue";
 import AdminLayout from "@/layouts/AdminLayout.vue";
 import HomeView from "@/views/HomeView.vue";
 import { isWikiPageSlug } from "@/seo/site";
+import { adminAuthGuard } from "@/router/authGuard";
 import { useAuthStore } from "@/stores/auth";
 
 const router = createRouter({
@@ -107,25 +108,9 @@ const router = createRouter({
   ],
 });
 
-router.beforeEach(async (to) => {
-  if (!to.matched.some((record) => record.meta.requiresAdmin)) {
-    return true;
-  }
-
+router.beforeEach((to) => {
   const authStore = useAuthStore();
-  if (!authStore.initialized) {
-    await authStore.fetchSession();
-  }
-
-  if (!authStore.isAuthenticated) {
-    return { path: "/admin/login" };
-  }
-
-  if (!authStore.isAdmin) {
-    return { path: "/admin/login", query: { error: "forbidden" } };
-  }
-
-  return true;
+  return adminAuthGuard(to, authStore);
 });
 
 router.afterEach(async (to, from) => {
