@@ -1,0 +1,21 @@
+{
+  "name": "RCS Clans — Reddit Clan System",
+  "short_name": "RCS Clans",
+  "description": "Official league ledger and verified Clash of Clans clan directory for the Reddit Clan System: clan rules, recruitment status, and family rosters.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d0808",
+  "theme_color": "#120b0b",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
