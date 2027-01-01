@@ -11,6 +11,7 @@ export interface BootstrapSeedResult {
   familyClansSeeded: number;
   wikiPagesSeeded: number;
   linksBackfilled: number;
+  wikiPagesUpdated: number;
 }
 
 function isDiscordHref(href: string): boolean {
@@ -37,6 +38,7 @@ export class BootstrapSeedService implements OnApplicationBootstrap {
       let familyClansSeeded = 0;
       let wikiPagesSeeded = 0;
       let linksBackfilled = 0;
+      let wikiPagesUpdated = 0;
 
       const clanCount = await this.prisma.clan.count();
       if (clanCount === 0) {
@@ -117,10 +119,51 @@ export class BootstrapSeedService implements OnApplicationBootstrap {
         }
         this.logger.log(`Auto-seeded ${wikiPagesSeeded} wiki pages.`);
       } else {
-        this.logger.log(`Skipping wiki auto-seed (${wikiCount} pages already present).`);
+        const existingPages = await this.prisma.wikiPage.findMany();
+        for (const seedPage of SEED_WIKI_PAGES) {
+          const existing = existingPages.find((page) => page.slug === seedPage.slug);
+          if (!existing) {
+            continue;
+          }
+
+          // Only refresh rows that still match the original seed metadata and were
+          // never saved through admin or pushed to Reddit. Admin-edited pages are preserved.
+          const isUntouchedSeed =
+            !existing.pendingSync &&
+            existing.lastSyncedAt === null &&
+            existing.revisedBy === seedPage.revisedBy &&
+            existing.lastRevisedAt.getTime() === new Date(seedPage.lastRevisedAt).getTime();
+          if (!isUntouchedSeed) {
+            continue;
+          }
+
+          if (
+            existing.title === seedPage.title &&
+            existing.eyebrow === seedPage.eyebrow &&
+            existing.markdown === seedPage.markdown
+          ) {
+            continue;
+          }
+
+          await this.prisma.wikiPage.update({
+            where: { id: existing.id },
+            data: {
+              title: seedPage.title,
+              eyebrow: seedPage.eyebrow,
+              markdown: seedPage.markdown,
+            },
+          });
+          wikiPagesUpdated += 1;
+        }
+
+        if (wikiPagesUpdated > 0) {
+          this.logger.log(`Upgraded ${wikiPagesUpdated} untouched seeded wiki pages.`);
+        } else {
+          this.logger.log(`Skipping wiki auto-seed (${wikiCount} pages already present).`);
+        }
       }
 
-      return { clansSeeded, familyClansSeeded, wikiPagesSeeded, linksBackfilled };
+      return { clansSeeded, familyClansSeeded, wikiPagesSeeded, wikiPagesUpdated, linksBackfilled };
     } finally {
       await this.prisma.$executeRaw`SELECT pg_advisory_unlock(${SEED_ADVISORY_LOCK_ID})`;
     }

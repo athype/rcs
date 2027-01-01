@@ -957,7 +957,7 @@ All leaders of RCS clans must enforce and abide by our following rules. Failure 
 
 1. You will be fair, mature, and honest in all actions and interactions with your clan members and with the RCS.
 2. You will work to foster and maintain a Reddit Clan that is positive, helpful, and active, that enforces Fair Play, and is free from bullying, harassment or discrimination.
-3. Your clan will display the RCS badge, and require the Reddit password as found in [wiki](https://www.reddit.com/r/redditclansystem/wiki/official_reddit_clan_system) before accepting any join requests.
+3. Your clan will display the RCS badge, and require the Reddit password as found in [wiki](/wiki/rules) before accepting any join requests.
 4. You will maintain open communications with the RCS, join and respond to messages in the leader's chat on the RCS discord.
 5. You will either maintain your own discord server, or have a shared server available to facilitate communications within your clan. In the event you require assistance, we can help. Many of our RCS servers were set up in-house. You will also offer the [RCS discord](https://discord.gg/X8U9XjD) to your members.
 6. You will endeavor to maintain a healthy and functional clan of at least 35 active members. If you encounter difficulties for an extended period, you agree to accept help from the RCS Council in resolving matters before they deteriorate. You may, of course, reach out at any time for assistance from RCS.
@@ -975,19 +975,23 @@ Every verified RCS clan is listed below. You may either request to join in-game,
 
 Please be aware not all clans with "Reddit" in their name are in the RCS. If uncertain, check the leader name against our list of verified clans, or click the “Clan Tag” to be taken directly in-game.
 
+- **Accepting**: Currently accepting new member applications
+- **Contact**: Contact the clan with inquiries regarding new member applications
+- **Not accepting**: Not actively accepting new member applications, contact directly with inquiries
+
 <!-- RCS_CLAN_TABLES -->
 
 ## 4. How To Become a Reddit Clan
 
-The RCS is happy to welcome new clans that would like to be part of our family! If the above information sounds good to you and you think your clan could benefit from being part of our community, [please read here for more information on how to apply for verification](https://www.reddit.com/r/RedditClanSystem/wiki/prospective_clans).
+The RCS is happy to welcome new clans that would like to be part of our family! If the above information sounds good to you and you think your clan could benefit from being part of our community, [please read here for more information on how to apply for verification](/wiki/prospective-clans).
 
-If you do not have a clan but would like to start one: BE WARNED!!! Starting a new clan is incredibly difficult in the day and age of Clan Levels and you will be expected to recruit and build the clan yourself before applying for verification. You will be unable to apply until you are level 5 and have 35+ members.
+> **Warning:** If you do not have a clan but would like to start one: BE WARNED!!! Starting a new clan is incredibly difficult in the day and age of Clan Levels and you will be expected to recruit and build the clan yourself before applying for verification. You will be unable to apply until you are level 5 and have 35+ members.
 
 ## 5. When Retiring from Leadership
 
-If you feel you are unable to fulfill the requirements of being a clan leader any longer, please be proactive in retiring. Several clan leaders have retired already due to real world time constraints. A replacement leader should promoted from within the clan and the mods should be contacted. Pick someone who would make a good leader and (if possible) agrees to lead ahead of time. You can then promote them and either continue being a member or leave if quitting Clash of Clans. Please recall the [Clan Leader Agreement](#wiki_clan_leader_agreement). Your successor should be willing to agree to it also. If you don't have a successor, but need to step down, you agree to [contact us](https://docs.google.com/forms/d/e/1FAIpQLSeRcXRi0RPcISJIEIGeOHhKuCn2rcx50Bp8EDGRsaV0bUfVQw/viewform?usp=send_form).
+If you feel you are unable to fulfill the requirements of being a clan leader any longer, please be proactive in retiring. Several clan leaders have retired already due to real world time constraints. A replacement leader should promoted from within the clan and the mods should be contacted. Pick someone who would make a good leader and (if possible) agrees to lead ahead of time. You can then promote them and either continue being a member or leave if quitting Clash of Clans. Please recall the [Clan Leader Agreement](/wiki/rules#clan-leader-agreement). Your successor should be willing to agree to it also. If you don't have a successor, but need to step down, you agree to [contact us](https://docs.google.com/forms/d/e/1FAIpQLSeRcXRi0RPcISJIEIGeOHhKuCn2rcx50Bp8EDGRsaV0bUfVQw/viewform?usp=send_form).
 
-If you were promoted to leader you should read [this page](https://www.reddit.com/r/RedditClanSystem/wiki/promoted_leaders).
+If you were promoted to leader you should read [this page](/wiki/promoted-leaders).
 
 All new leaders must message the mods to have the clan's information updated! Failure to do so may result in removal of verification.
 
@@ -1006,31 +1010,119 @@ Have a clan you would like to advertise? Are you a player looking for alternativ
     eyebrow: "r/RedditClanSystem Guide",
     revisedBy: "clashingdofd",
     lastRevisedAt: "2025-02-19T20:19:42.000Z",
-    markdown: `# How to Become a Reddit Clan
+    markdown: `So your clan is interested in becoming a member of the Reddit Clan System! Great!
 
-So your clan is interested in becoming a member of the Reddit Clan System! Great!
+This will entitle your members to participate in all our events (pushes, special wars, tournaments, etc) and our main chats with other RCS members about the game, strategy and general socialization. It also entitles you to be part of our leadership chat, access our resources and other leaders, and to post to our recruitment posts on [r/RedditClanSystem](https://www.reddit.com/r/RedditClanSystem/). It also allows your clan to be listed in our wiki.
 
-This will entitle your members to participate in all our events (pushes, special wars, tournaments, etc) and our main chats with other RCS members about the game, strategy and general socialization. It also entitles you to be part of our leadership chat, access our resources and other leaders, and to post to our recruitment posts on r/RedditClanSystem. It also allows your clan to be listed in our wiki.
+This process is outlined you will have to be organized and responsible. If your clan becomes verified, those responsibilities will grow. We expect a lot out of our clan leaders. Most of all we ask that our leaders lead responsibly and keep their clan a quality place to clash.
 
-Clans must be active and established with their own rules and culture and a stable membership. (>35 members, not including inactive accounts, Minimum Clan Level 5)
+Take this seriously and be realistic, please.
+
+> Clans must be active and established with their own rules and culture and a stable membership. (>35 members, not including inactive accounts, Minimum Clan Level 5)
 
 ## Step One: The Preliminary Requirements
 
+Please read the requirements below to confirm your eligibility before you begin the application process.
+
 - Read the entirety of this page and agree to all our rules and tenets
 - You have an active and valid discord account
-- Your clan has at least 35 active members that are not alts or minis
+- Your clan has at least 35 active members that are not alts or minis (Please do not ask us to help you recruit if you fail to meet this requirement; the requirement is one you must meet before you can apply for membership)
 - Your clan is at least level 5
 - You and your clan are conversant in English, and it must be the dominant language in your in-game chat
 - If you have ever been a member of a RCS clan, the respective clan leader must support your application for membership
 - You must be in good standing with RCS leaders and moderators, and there must be no unexplained negative reports about you or your clan
 
-## Step Two: Clan Name & Settings
+### Clan Leader Agreement
 
-Your clan shield must resemble all other Reddit clans once you join: white background with small red squares on the top half. Permissions should be set to "invite only" and only accept applicants with the Reddit password from the official wiki.
+All leaders of RCS clans must enforce and abide by our following rules. Failure will result in penalties up to and including the nullification of your verification.
+
+1. You will be fair, mature, and honest in all actions and interactions with your clan members and with the RCS.
+2. You will work to foster and maintain a Reddit Clan that is positive, helpful, and active, that enforces Fair Play, and is free from bullying, harassment or discrimination.
+3. Your clan will display the RCS badge, and require the Reddit password as found in [wiki](/wiki/rules) before accepting any join requests.
+4. You will maintain open communications with the RCS, join and respond to messages in the leader's chat on the RCS discord.
+5. You will either maintain your own discord server, or have a shared server available to facilitate communications within your clan. In the event you require assistance, we can help. Many of our RCS servers were set up in-house. You will also offer the [RCS discord](https://discord.gg/X8U9XjD) to your members.
+6. You will endeavor to maintain a healthy and functional clan of at least 35 active members. If you encounter difficulties for an extended period, you agree to accept help from the RCS Council in resolving matters before they deteriorate. You may, of course, reach out at any time for assistance from RCS.
+7. If you are no longer able to lead effectively, you agree to step down and promote a willing and able candidate who will abide by our Clan Leader Agreement. You will introduce your successor to the RCS Council before the transfer of leadership is complete.
+8. If you decide to retire or step down from leadership but do not have an intended successor, you will reach out to the Council before deciding to dispose of the clan.
+9. We, the RCS, will provide a positive, helpful and active environment for all members of all Reddit Clans and offer opportunities for participation in the larger community. Members will have access to our RCS wide chats, events, promotions and resources. We will do our best to work with you to help you run your clan and maintain it to whatever extent you request and we are able. We welcome all RCS leaders and their clan members to reach out to the whole of RCS at any time.
+
+## Step Two: Clan Name
+
+Your clan should have a name that is appropriate.
+
+DO NOT have a name that
+
+- Is taken by a current Reddit clan (check the list of [Verified](/clans) Reddit Clans.)
+- Could be considered offensive by anyone
+
+Your clan name MUST :
+
+- Be pronounceable
+- Be in English
+
+A name with "Reddit" in the title is not required.
+
+If you aren't sure if a name is acceptable, CHECK WITH THE MODERATORS!
+
+### Clan Settings
+
+Your clan shield must resemble all other Reddit clans once you join (ideally during verification as well): white background with small red squares on the top half. You may use any border you like as long as the main badge is the same as the other RCS clans.
+
+Permissions should be set to “invite only”--Players will apply to join (you should not invite them). ONLY accept people with the Reddit password, found on the [official directory page](/wiki/rules). Do not accept those who forgot to include the password in their message , no matter what excuse they may give. Do not invite your friends and tell them the password.
+
+Clan description should read as follows: "Member of the RCS. Password to join at Reddit.com[/r/RedditClanSystem](https://www.reddit.com/r/RedditClanSystem/).” You may use any extra space after that to include whatever information you want--the clan’s donation minimums per season, for example.
+
+We ask you to keep your clan settings as such. This is to create a common theme throughout the entire Reddit Clan System and allow Clans to be identified easily in game.
+
+Although it is optional, most of our clans set their location to Nieu.
+
+When considering being listed on the [official wiki](/wiki/rules), you should think about which category your clan best fits in.
+
+### Accepting New Members
+
+Do Not:
+
+- Give out the password or accept people whose messages do not contain it--everyone must read the rules first! This is to ensure they can follow directions and understand what being in a Reddit Clan means.
+
+Sister/brother clans are allowed for Reddit Clans. RCS clans are each allowed to have a feeder clan. Brother/sister clans would have to apply separately if they also want verification benefits. Members of an official feeder may receive benefits if the feeder also uses the RCS badge and password and follows RCS rules
+
+> **Warning:** If we see you violating the above rules regarding recruitment, we reserve the right to void your clan’s bid for verification without warning.
+
+### Elders and Co-Leaders
+
+A good number of elders/co-leaders to have for a clan is 3-6. You may exercise your own discretion on whom to promote, but be careful--don’t promote people you don’t know well, because they could bring the clan down very easily. However, you should also be prepared for clan growth; even if you only need two elders at the beginning, your clan could expand quickly and if you do not know who to promote, your clan will run into problems, since a couple elders can’t be on all the time and clan applications/problems will go ignored for hours.
+
+As part of the scouting process, we will look to see that leaders are training co-leaders, that co-leaders are training elders, and that elders are training members. You will not lead this clan forever and you should be training your replacement(s) at all times.
+
+If your clan is verified, the Reddit Clan System will not recognize your co-leader(s) as equal to the leader. There must be one leader Point of Contact and only this person will have access to our leader chat. All members will be allowed in the main Discord. The leader may designate additional members to participate in event chats.
 
 ## Step Three: Verification
 
-Once you've reached more than 35 active members and a stable roster, apply via the prospective clan form to begin your two-week scouting visit before the monthly council review.`,
+Once you’ve followed all the above instructions and created your clan, you’re ready to start the important stuff!
+
+- Familiarize yourself with the [Reddit clans page](/wiki/rules). Read everything. Did you read it? Really? Go read it again and come back here.
+- Follow the rules for recruitment and gain members. (Don’t cheat--we’ll find out. We often encourage current leaders to visit prospective clans) When you've reached more than 35 members and the clan is stable--that is, people are staying, everyone gets along, there’s no drama, the turnover rate is low, things are going well--then you can move on with the rest of the steps.
+- After you have that in order, and once you’ve followed every single step above, you may [message the prospective team](https://docs.google.com/forms/d/e/1FAIpQLSeRcXRi0RPcISJIEIGeOHhKuCn2rcx50Bp8EDGRsaV0bUfVQw/viewform?usp=send_form) to apply for your clan’s verification.
+
+When contacted you should be able to provide:
+
+- Your Clan Name
+- Your (Leader) IGN - In Game Name
+- Your (Leader) Reddit Username
+- The type of clan you will be leading (General, Competitive or War)
+- Any requirements you will have in your clan
+
+Once the team has received your verification application then the following steps will occur:
+
+- You will be sent a survey about your clan and an invitation to our discord server for applicant clans.
+- A Member of the Prospective Clan Team will join your clan for an extended visit. This to ensure that your clan is following and enforcing the rules set by the clan and also to check whether the clan will be a good fit in the Reddit Clan System. This visit will be about 2 weeks in length. They are expected to learn and follow your clan rules, chat with you, and potentially war with you. They should be treated as a real member for the duration of their stay.
+- While in your clan, they will look to see if the clan enforces the advertised rules, if there is a vibrant and active community, and that the leadership team works well together and treats everyone with respect.
+- You will have the opportunity to ask any questions and may be asked additional questions. You will receive a final survey after the visit.
+- The council will discuss your clan at the monthly meeting (occasionally we do this mid-month, but in general assume that we will meet the first week of each month). Finally you will be told the decision. If your clan is accepted, you'll be added to the wiki, your leader added to the chat and your members eligible for anything the RCS offers other members!
+
+Good luck!
+
+(Note: If you have any further questions or require clarification on any of the points listed here, please do not hesitate to [message the mods](https://www.reddit.com/message/compose?to=%2Fr%2FRedditClanSystem), we would be happy to help or offer advice.)`,
   },
   {
     slug: "promoted-leaders",
@@ -1043,8 +1135,8 @@ Once you've reached more than 35 active members and a stable roster, apply via t
 
 You should decide:
 
-- If you want to remain leader, and agree to the [Clan Leader Agreement](https://www.reddit.com/r/RedditClanSystem/wiki/official_reddit_clan_system#wiki_clan_leader_agreement), you should [contact the moderators](https://www.reddit.com/message/compose?to=%2Fr%2FRedditClanSystem) and explain the circumstances of your promotion and that you wish to remain clan leader.
-- You will also need to join the discord: https://discord.gg/X8U9XjD
+- If you want to remain leader, and agree to the [Clan Leader Agreement](/wiki/rules#clan-leader-agreement), you should [contact the moderators](https://www.reddit.com/message/compose?to=%2Fr%2FRedditClanSystem) and explain the circumstances of your promotion and that you wish to remain clan leader.
+- You will also need to join the discord: [https://discord.gg/X8U9XjD](https://discord.gg/X8U9XjD)
 - If you don't wish to be clan leader, please hand it off to someone who is active and mature. That person should be willing to lead and agree to the agreement terms.`,
   },
 ];

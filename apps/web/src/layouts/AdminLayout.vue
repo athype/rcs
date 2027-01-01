@@ -67,6 +67,10 @@ async function handleSignOut() {
           <ArrowLeft :size="15" aria-hidden="true" />
           <span>View public site</span>
         </RouterLink>
+        <button type="button" class="sidebar-back-link sidebar-signout" @click="handleSignOut">
+          <LogOut :size="15" aria-hidden="true" />
+          <span>Sign out</span>
+        </button>
       </div>
     </aside>
 
@@ -168,8 +172,19 @@ async function handleSignOut() {
 }
 
 .sidebar-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
   padding-top: var(--space-4);
   border-top: 1px solid var(--border-subtle);
+}
+
+.sidebar-signout {
+  width: 100%;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: left;
 }
 
 .sidebar-back-link {

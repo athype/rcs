@@ -17,16 +17,14 @@
     "@fontsource-variable/jetbrains-mono": "catalog:",
     "@fontsource-variable/sora": "catalog:",
     "@radix-ui/colors": "catalog:",
-    "dompurify": "catalog:",
     "lucide-vue-next": "catalog:",
-    "marked": "catalog:",
+    "markdown-it": "catalog:",
     "pinia": "^4.1.0",
     "vue": "^3.5.47",
     "vue-router": "^5.6.1"
   },
   "devDependencies": {
     "@tsconfig/node26": "^26.0.2",
-    "@types/dompurify": "catalog:",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^26.6.11",
     "@vitejs/plugin-vue": "^6.1.1",

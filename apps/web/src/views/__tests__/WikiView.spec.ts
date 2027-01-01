@@ -1,7 +1,9 @@
-import { createPinia } from "pinia";
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { flushPromises, mount } from "@vue/test-utils";
+import { createPinia, setActivePinia } from "pinia";
+import { describe, expect, it } from "vite-plus/test";
+import { mount } from "@vue/test-utils";
+import { nextTick } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
+import { useWikiStore } from "../../stores/wiki";
 import WikiView from "../WikiView.vue";
 
 function createTestRouter() {
@@ -16,10 +18,6 @@ function createTestRouter() {
 }
 
 describe("WikiView", () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   it("renders the official RCS rules, password, and Discord invite", async () => {
     const router = createTestRouter();
     await router.push("/wiki/rules");
@@ -77,49 +75,55 @@ describe("WikiView", () => {
     wrapper.unmount();
   });
 
-  it("renders sanitized live markdown from /api/wiki", async () => {
-    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
-      new Response(
-        JSON.stringify({
-          pages: [
-            {
-              id: "w1",
-              slug: "rules",
-              redditSlug: "official_reddit_clan_system",
-              title: "Live Rules Page",
-              eyebrow: "Database Wiki",
-              markdown:
-                '## Live Heading\n\nUpdated from Admin <script>alert("bad")</script>\n\n<!-- RCS_CLAN_TABLES -->\n\n## After Tables',
-              revisedBy: "live_mod",
-              lastRevisedAt: "2026-12-31T08:00:00.000Z",
-              pendingSync: false,
-              lastSyncedAt: null,
-              lastSyncRevision: null,
-            },
-          ],
-        }),
-        { status: 200 },
-      ),
-    );
-
+  it("renders stored wiki markdown when the database has the page", async () => {
     const router = createTestRouter();
     await router.push("/wiki/rules");
     await router.isReady();
 
-    const wrapper = mount(WikiView, {
-      global: { plugins: [router, createPinia()] },
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    const wikiStore = useWikiStore();
+    wikiStore.$patch({
+      loaded: true,
+      pages: [
+        {
+          id: "page-rules",
+          slug: "rules",
+          redditSlug: "official_reddit_clan_system",
+          title: "Stored Rules Title",
+          eyebrow: "Stored Eyebrow",
+          markdown:
+            "# Stored Rules Title\n\n## Stored Rules Section\n\nThis comes from **Postgres**.\n\n<!-- RCS_CLAN_TABLES -->",
+          revisedBy: "db-moderator",
+          lastRevisedAt: "2026-12-30T10:00:00.000Z",
+          pendingSync: false,
+          lastSyncedAt: null,
+          lastSyncRevision: null,
+        },
+      ],
     });
 
-    await flushPromises();
+    const wrapper = mount(WikiView, {
+      global: { plugins: [router, pinia] },
+    });
+    await nextTick();
 
     const text = wrapper.text();
-    expect(text).toContain("Live Rules Page");
-    expect(text).toContain("Live Heading");
-    expect(text).toContain("Updated from Admin");
-    expect(text).toContain("After Tables");
-    expect(text).toContain("live_mod");
-    expect(text).toContain("2026-12-31");
-    expect(wrapper.html()).not.toContain("<script>");
+    expect(text).toContain("Stored Rules Title");
+    expect(text).toContain("Stored Eyebrow");
+    expect(text).toContain("This comes from Postgres.");
+    expect(text).not.toContain("2. Clan Rules");
+    expect(text).toContain("db-moderator");
+    expect(text).toContain("2026-12-30");
+    expect(wrapper.find(".wiki-markdown h2").text()).toBe("Stored Rules Section");
+    expect(wrapper.find(".wiki-markdown strong").text()).toBe("Postgres");
+    expect(
+      wrapper.find(".wiki-sidebar .wiki-anchor-link[href='#stored-rules-section']").exists(),
+    ).toBe(true);
+    expect(wrapper.find('a[href="/clans"]').exists()).toBe(true);
+    expect(wrapper.find(".wiki-source-link").attributes("href")).toBe(
+      "https://www.reddit.com/r/RedditClanSystem/wiki/official_reddit_clan_system/",
+    );
 
     wrapper.unmount();
   });

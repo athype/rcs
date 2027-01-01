@@ -37,7 +37,7 @@ onMounted(() => {
         <span class="mono metric-value">{{ clansStore.familyClanCount }}</span>
       </div>
       <div class="metric-card">
-        <span class="mono-label">Pending wiki edits</span>
+        <span class="mono-label">Pending Reddit sync</span>
         <span class="mono metric-value">{{ syncStore.status?.reddit.pendingCount ?? 0 }}</span>
       </div>
     </div>

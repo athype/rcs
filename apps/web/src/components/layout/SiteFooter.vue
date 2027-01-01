@@ -25,7 +25,7 @@ const DISCORD_URL = RCS_DISCORD_URL;
         <RouterLink to="/clans">Clans</RouterLink>
         <RouterLink to="/wiki">Wiki</RouterLink>
         <RouterLink to="/wiki/rules">Rules</RouterLink>
-        <RouterLink to="/admin/login">Admin</RouterLink>
+        <RouterLink to="/admin">Admin</RouterLink>
         <a :href="DISCORD_URL" target="_blank" rel="noopener noreferrer" class="footer-external">
           <span>Discord</span>
           <ExternalLink :size="13" aria-hidden="true" />

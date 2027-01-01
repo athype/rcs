@@ -3,6 +3,8 @@ import { createRouter, createWebHistory } from "vue-router";
 import PublicLayout from "@/layouts/PublicLayout.vue";
 import AdminLayout from "@/layouts/AdminLayout.vue";
 import HomeView from "@/views/HomeView.vue";
+import { isWikiPageSlug } from "@/seo/site";
+import { adminAuthGuard } from "@/router/authGuard";
 import { useAuthStore } from "@/stores/auth";
 
 const router = createRouter({
@@ -25,13 +27,11 @@ const router = createRouter({
           path: "",
           name: "home",
           component: HomeView,
-          meta: { title: "Reddit Clan System" },
         },
         {
           path: "clans",
           name: "clans",
           component: () => import("@/views/ClansView.vue"),
-          meta: { title: "Clan Directory" },
         },
         {
           path: "clans/:slug",
@@ -42,14 +42,29 @@ const router = createRouter({
         {
           path: "wiki",
           name: "wiki",
-          component: () => import("@/views/WikiView.vue"),
-          meta: { title: "Wiki" },
+          redirect: "/wiki/rules",
         },
         {
           path: "wiki/:page",
           name: "wiki-page",
           component: () => import("@/views/WikiView.vue"),
-          meta: { title: "Wiki" },
+          beforeEnter: (to) => {
+            const slug = typeof to.params.page === "string" ? to.params.page : "";
+            if (isWikiPageSlug(slug)) {
+              return true;
+            }
+            return {
+              name: "not-found",
+              params: { pathMatch: to.path.slice(1).split("/") },
+              query: to.query,
+              hash: to.hash,
+            };
+          },
+        },
+        {
+          path: ":pathMatch(.*)*",
+          name: "not-found",
+          component: () => import("@/views/NotFoundView.vue"),
         },
       ],
     },
@@ -99,31 +114,12 @@ const router = createRouter({
   ],
 });
 
-router.beforeEach(async (to) => {
-  if (!to.matched.some((record) => record.meta.requiresAdmin)) {
-    return true;
-  }
-
+router.beforeEach((to) => {
   const authStore = useAuthStore();
-  if (!authStore.initialized) {
-    await authStore.fetchSession();
-  }
-
-  if (!authStore.isAuthenticated) {
-    return { path: "/admin/login" };
-  }
-
-  if (!authStore.isAdmin) {
-    return { path: "/admin/login", query: { error: "forbidden" } };
-  }
-
-  return true;
+  return adminAuthGuard(to, authStore);
 });
 
 router.afterEach(async (to, from) => {
-  const title = typeof to.meta.title === "string" ? to.meta.title : "Reddit Clan System";
-  document.title = `${title} — RCS Clans`;
-
   // Move focus to main heading on client-side navigation (skip initial load)
   if (from.matched.length > 0 && to.path !== from.path) {
     await nextTick();
