@@ -15,8 +15,18 @@ export interface CocClientLike {
   getClan(tag: string): Promise<{
     memberCount: number;
     level: number;
+    description?: string;
     warLeague: { name: string } | null;
+    capitalLeague?: { name: string } | null;
     badge: { medium: string };
+    warWins?: number;
+    warLosses?: number | null;
+    warTies?: number | null;
+    warWinStreak?: number;
+    isWarLogPublic?: boolean;
+    warFrequency?: string;
+    requiredTownHallLevel?: number | null;
+    requiredTrophies?: number;
   }>;
 }
 
@@ -98,13 +108,32 @@ export class CocSyncService {
     for (const clan of clans) {
       try {
         const live = await activeClient.getClan(clan.tag);
+        const description =
+          typeof live.description === "string" && live.description.trim().length > 0
+            ? live.description.trim()
+            : null;
         await this.prisma.clan.update({
           where: { id: clan.id },
           data: {
             members: live.memberCount,
             clanLevel: live.level,
+            description,
             warLeague: live.warLeague?.name ?? null,
+            capitalLeague: live.capitalLeague?.name ?? null,
             badgeUrl: live.badge.medium,
+            warWins: typeof live.warWins === "number" ? live.warWins : null,
+            warLosses: typeof live.warLosses === "number" ? live.warLosses : null,
+            warTies: typeof live.warTies === "number" ? live.warTies : null,
+            warWinStreak: typeof live.warWinStreak === "number" ? live.warWinStreak : null,
+            isWarLogPublic: typeof live.isWarLogPublic === "boolean" ? live.isWarLogPublic : null,
+            warFrequency:
+              typeof live.warFrequency === "string" && live.warFrequency.length > 0
+                ? live.warFrequency
+                : null,
+            requiredTownHallLevel:
+              typeof live.requiredTownHallLevel === "number" ? live.requiredTownHallLevel : null,
+            requiredTrophies:
+              typeof live.requiredTrophies === "number" ? live.requiredTrophies : null,
             lastCocSyncAt: startedAt,
           },
         });
@@ -124,6 +153,8 @@ export class CocSyncService {
           data: {
             members: live.memberCount,
             clanLevel: live.level,
+            warLeague: live.warLeague?.name ?? null,
+            badgeUrl: live.badge.medium,
             lastCocSyncAt: startedAt,
           },
         });

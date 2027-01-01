@@ -34,6 +34,78 @@ const formattedLastSync = computed(() => {
   return ts.slice(0, 16).replace("T", " ");
 });
 
+function formatWarFrequency(value: string | null): string {
+  switch (value) {
+    case "always":
+      return "Always";
+    case "moreThanOncePerWeek":
+      return "2+ / week";
+    case "oncePerWeek":
+      return "1 / week";
+    case "lessThanOncePerWeek":
+      return "Rarely";
+    case "never":
+      return "Never";
+    default:
+      return "—";
+  }
+}
+
+const hasLiveCocProfile = computed(() => {
+  const current = clan.value;
+  if (!current) {
+    return false;
+  }
+  return (
+    current.warWins !== null ||
+    current.capitalLeague !== null ||
+    current.requiredTownHallLevel !== null ||
+    current.requiredTrophies !== null ||
+    current.warFrequency !== null ||
+    current.description !== null
+  );
+});
+
+const warRecordLabel = computed(() => {
+  const current = clan.value;
+  if (!current) {
+    return "—";
+  }
+  if (current.isWarLogPublic === false && current.warLosses === null) {
+    return `${current.warWins ?? 0} wins`;
+  }
+  if (current.warWins === null && current.warLosses === null && current.warTies === null) {
+    return "—";
+  }
+  return `${current.warWins ?? 0}W – ${current.warLosses ?? 0}L – ${current.warTies ?? 0}T`;
+});
+
+const warRecordSubtext = computed(() => {
+  const current = clan.value;
+  if (!current) {
+    return "";
+  }
+  if (current.isWarLogPublic === false && current.warLosses === null) {
+    return "Private war log";
+  }
+  return current.isWarLogPublic ? "Public war log" : "";
+});
+
+const requirementsLabel = computed(() => {
+  const current = clan.value;
+  if (!current) {
+    return "—";
+  }
+  const parts: Array<string> = [];
+  if (current.requiredTownHallLevel !== null && current.requiredTownHallLevel > 0) {
+    parts.push(`TH ${current.requiredTownHallLevel}+`);
+  }
+  if (current.requiredTrophies !== null && current.requiredTrophies > 0) {
+    parts.push(`${current.requiredTrophies.toLocaleString("en-US")} trophies`);
+  }
+  return parts.length > 0 ? parts.join(" · ") : "None listed";
+});
+
 async function loadClan(targetSlug: string) {
   loading.value = true;
   notFound.value = false;
@@ -187,12 +259,53 @@ async function copyTag(tag: string) {
           </div>
         </section>
 
+        <!-- Live Clash of Clans stats -->
+        <section
+          v-if="hasLiveCocProfile"
+          class="live-coc-section"
+          aria-label="Live Clash of Clans statistics"
+        >
+          <div class="section-head">
+            <span class="mono-label">Clash of Clans API</span>
+            <h2>Live Clash of Clans stats</h2>
+          </div>
+          <div class="coc-stats-grid">
+            <div class="stat-card">
+              <span class="mono-label">War record</span>
+              <span class="mono stat-value">{{ warRecordLabel }}</span>
+              <span v-if="warRecordSubtext" class="stat-subtext">{{ warRecordSubtext }}</span>
+            </div>
+            <div class="stat-card">
+              <span class="mono-label">War win streak</span>
+              <span class="mono stat-value">{{
+                clan.warWinStreak !== null ? clan.warWinStreak : "—"
+              }}</span>
+              <span v-if="clan.warFrequency" class="stat-subtext">
+                Wars: {{ formatWarFrequency(clan.warFrequency) }}
+              </span>
+            </div>
+            <div class="stat-card">
+              <span class="mono-label">Capital league</span>
+              <span class="stat-value">{{ clan.capitalLeague ?? "—" }}</span>
+            </div>
+            <div class="stat-card">
+              <span class="mono-label">In-game requirements</span>
+              <span class="stat-value stat-value--sm">{{ requirementsLabel }}</span>
+            </div>
+          </div>
+        </section>
+
         <!-- Notes & application reminder -->
         <div class="detail-grid">
           <section class="info-card">
             <span class="mono-label">Requirements &amp; notes</span>
             <h2>About {{ clan.name }}</h2>
             <p class="notes-copy">{{ clan.notes || "No additional notes listed." }}</p>
+
+            <div v-if="clan.description" class="ingame-description">
+              <span class="mono-label">In-game clan description</span>
+              <p class="notes-copy">{{ clan.description }}</p>
+            </div>
 
             <div v-if="clan.socials.length > 0" class="socials-block">
               <span class="mono-label">Links</span>
@@ -250,10 +363,23 @@ async function copyTag(tag: string) {
               <tbody>
                 <tr v-for="family in familyClans" :key="family.id">
                   <td class="cell-strong">
-                    {{ family.name }}
-                    <span v-if="family.clanLevel !== null" class="cell-muted mono">
-                      · Lv {{ family.clanLevel }}
-                    </span>
+                    <div class="family-name-cell">
+                      <img
+                        v-if="family.badgeUrl"
+                        :src="family.badgeUrl"
+                        :alt="`${family.name} badge`"
+                        class="clan-badge-xs"
+                      />
+                      <span>{{ family.name }}</span>
+                    </div>
+                    <div
+                      v-if="family.clanLevel !== null || family.warLeague"
+                      class="family-meta-line cell-muted mono"
+                    >
+                      <span v-if="family.clanLevel !== null">Lv {{ family.clanLevel }}</span>
+                      <span v-if="family.clanLevel !== null && family.warLeague"> · </span>
+                      <span v-if="family.warLeague">{{ family.warLeague }}</span>
+                    </div>
                   </td>
                   <td class="mono">
                     <a
@@ -444,6 +570,51 @@ async function copyTag(tag: string) {
   margin-top: 4px;
 }
 
+.stat-subtext {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.live-coc-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.coc-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.ingame-description {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.family-name-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.clan-badge-xs {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.family-meta-line {
+  margin-top: 2px;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
 .detail-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
@@ -577,6 +748,10 @@ async function copyTag(tag: string) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
+  .coc-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .detail-grid {
     grid-template-columns: 1fr;
   }
@@ -592,7 +767,8 @@ async function copyTag(tag: string) {
     align-items: flex-start;
   }
 
-  .stats-grid {
+  .stats-grid,
+  .coc-stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

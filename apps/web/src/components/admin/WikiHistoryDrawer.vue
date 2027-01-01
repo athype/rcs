@@ -3,13 +3,21 @@ import { computed, ref, watch } from "vue";
 import { AlertTriangle, RotateCcw } from "lucide-vue-next";
 import ConfirmDialog from "@/components/admin/ConfirmDialog.vue";
 import SlideOverDrawer from "@/components/admin/SlideOverDrawer.vue";
+import MarkdownContent from "@/components/wiki/MarkdownContent.vue";
+import { computeLineDiff } from "@/lib/lineDiff";
+import { renderWikiMarkdown } from "@/lib/wikiMarkdown";
 import { useWikiStore } from "@/stores/wiki";
 import type { WikiPageRecord, WikiRevisionRecord, WikiRevisionSummary } from "@/stores/wiki";
+
+type RevisionPreviewMode = "diff" | "rendered" | "raw";
 
 const props = defineProps<{
   open: boolean;
   slug: string;
   pageTitle: string;
+  currentTitle?: string;
+  currentEyebrow?: string;
+  currentMarkdown?: string;
 }>();
 
 const emit = defineEmits<{
@@ -21,6 +29,7 @@ const wikiStore = useWikiStore();
 const revisions = ref<Array<WikiRevisionSummary>>([]);
 const selectedId = ref<string | null>(null);
 const selectedRevision = ref<WikiRevisionRecord | null>(null);
+const previewMode = ref<RevisionPreviewMode>("diff");
 const loading = ref(false);
 const detailLoading = ref(false);
 const errorMessage = ref<string | null>(null);
@@ -34,6 +43,32 @@ const restoreMessage = computed(
   () =>
     `This will replace the current "${props.pageTitle}" content on the public site with the selected snapshot and mark it pending for Reddit sync.`,
 );
+const markdownDiff = computed(() => {
+  if (!selectedRevision.value) {
+    return null;
+  }
+  return computeLineDiff(props.currentMarkdown ?? "", selectedRevision.value.markdown);
+});
+const metadataDiffs = computed(() => {
+  const revision = selectedRevision.value;
+  if (!revision) {
+    return [];
+  }
+  const diffs: Array<{ field: string; before: string; after: string }> = [];
+  if (props.currentTitle !== undefined && revision.title !== props.currentTitle) {
+    diffs.push({ field: "Title", before: props.currentTitle, after: revision.title });
+  }
+  if (props.currentEyebrow !== undefined && revision.eyebrow !== props.currentEyebrow) {
+    diffs.push({ field: "Eyebrow", before: props.currentEyebrow, after: revision.eyebrow });
+  }
+  return diffs;
+});
+const renderedRevision = computed(() => {
+  if (!selectedRevision.value) {
+    return null;
+  }
+  return renderWikiMarkdown(selectedRevision.value.markdown.replace(/^\s*#\s+[^\n]+\n+/, ""));
+});
 
 function formatTimestamp(value: string): string {
   return value.slice(0, 16).replace("T", " ");
@@ -68,6 +103,11 @@ async function loadRevisions() {
 
 async function selectRevision(revision: WikiRevisionSummary) {
   selectedId.value = revision.id;
+  if (revision.id === revisions.value[0]?.id && previewMode.value === "diff") {
+    previewMode.value = "rendered";
+  } else if (revision.id !== revisions.value[0]?.id) {
+    previewMode.value = "diff";
+  }
   detailLoading.value = true;
   errorMessage.value = null;
   try {
@@ -167,7 +207,80 @@ watch(
             <strong class="preview-title">{{ selectedRevision.title }}</strong>
             <span class="preview-eyebrow">{{ selectedRevision.eyebrow }}</span>
           </header>
-          <pre class="markdown-preview mono">{{ selectedRevision.markdown }}</pre>
+
+          <div class="preview-toolbar">
+            <div class="mode-switcher" role="group" aria-label="Revision preview mode">
+              <button
+                type="button"
+                class="mode-btn"
+                :class="{ 'is-active': previewMode === 'diff' }"
+                :aria-pressed="previewMode === 'diff'"
+                @click="previewMode = 'diff'"
+              >
+                Diff vs current
+              </button>
+              <button
+                type="button"
+                class="mode-btn"
+                :class="{ 'is-active': previewMode === 'rendered' }"
+                :aria-pressed="previewMode === 'rendered'"
+                @click="previewMode = 'rendered'"
+              >
+                Rendered
+              </button>
+              <button
+                type="button"
+                class="mode-btn"
+                :class="{ 'is-active': previewMode === 'raw' }"
+                :aria-pressed="previewMode === 'raw'"
+                @click="previewMode = 'raw'"
+              >
+                Raw
+              </button>
+            </div>
+            <div v-if="previewMode === 'diff' && markdownDiff" class="diff-summary mono">
+              <span class="diff-stat-added">+{{ markdownDiff.addedCount }}</span>
+              <span class="diff-stat-removed">-{{ markdownDiff.removedCount }}</span>
+            </div>
+          </div>
+
+          <div v-if="previewMode === 'diff' && markdownDiff" class="diff-container">
+            <div v-if="metadataDiffs.length > 0" class="metadata-diffs">
+              <div v-for="entry in metadataDiffs" :key="entry.field" class="metadata-diff-row">
+                <span class="mono-label">{{ entry.field }}</span>
+                <span class="metadata-diff-removed">{{ entry.before }}</span>
+                <span class="metadata-diff-added">{{ entry.after }}</span>
+              </div>
+            </div>
+
+            <p v-if="!markdownDiff.hasChanges && metadataDiffs.length === 0" class="history-empty">
+              Matches the current live version.
+            </p>
+            <div v-else class="diff-lines mono" role="region" aria-label="Line diff">
+              <div
+                v-for="(line, lineIdx) in markdownDiff.lines"
+                :key="lineIdx"
+                class="diff-line"
+                :class="`diff-line--${line.kind}`"
+              >
+                <span class="diff-line-num">{{ line.beforeLine ?? "" }}</span>
+                <span class="diff-line-num">{{ line.afterLine ?? "" }}</span>
+                <span class="diff-line-prefix" aria-hidden="true">{{
+                  line.kind === "added" ? "+" : line.kind === "removed" ? "-" : " "
+                }}</span>
+                <span class="diff-line-text">{{ line.text || " " }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div
+            v-else-if="previewMode === 'rendered' && renderedRevision"
+            class="rendered-revision-preview"
+          >
+            <MarkdownContent :html="renderedRevision.html" disable-navigation />
+          </div>
+
+          <pre v-else class="markdown-preview mono">{{ selectedRevision.markdown }}</pre>
           <div class="preview-actions">
             <button
               v-if="!isLatest"
@@ -313,6 +426,160 @@ watch(
   font-size: 0.8125rem;
 }
 
+.preview-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.mode-switcher {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+}
+
+.mode-btn {
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-control);
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.mode-btn:hover {
+  color: var(--text-strong);
+}
+
+.mode-btn.is-active {
+  background: var(--surface-3);
+  color: var(--text-strong);
+}
+
+.mode-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.diff-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.diff-stat-added {
+  color: var(--diff-added-text);
+}
+
+.diff-stat-removed {
+  color: var(--diff-removed-text);
+}
+
+.diff-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.metadata-diffs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  background: var(--surface-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+}
+
+.metadata-diff-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 0.8125rem;
+}
+
+.metadata-diff-removed {
+  padding: 1px 6px;
+  background: var(--diff-removed-bg);
+  border: 1px solid var(--diff-removed-border);
+  border-radius: var(--radius-control);
+  color: var(--diff-removed-text);
+  text-decoration: line-through;
+}
+
+.metadata-diff-added {
+  padding: 1px 6px;
+  background: var(--diff-added-bg);
+  border: 1px solid var(--diff-added-border);
+  border-radius: var(--radius-control);
+  color: var(--diff-added-text);
+}
+
+.diff-lines {
+  max-height: 340px;
+  overflow: auto;
+  background: var(--bg-deep);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.diff-line {
+  display: grid;
+  grid-template-columns: 34px 34px 16px minmax(0, 1fr);
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.diff-line--added {
+  background: var(--diff-added-bg);
+  color: var(--diff-added-text);
+}
+
+.diff-line--removed {
+  background: var(--diff-removed-bg);
+  color: var(--diff-removed-text);
+}
+
+.diff-line--context {
+  color: var(--text-muted);
+}
+
+.diff-line-num {
+  text-align: right;
+  opacity: 0.7;
+  user-select: none;
+}
+
+.diff-line-prefix {
+  text-align: center;
+  user-select: none;
+}
+
+.rendered-revision-preview {
+  padding: var(--space-4);
+  max-height: 340px;
+  overflow: auto;
+  background: var(--bg-deep);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+}
+
 .markdown-preview {
   margin: 0;
   padding: var(--space-4);
@@ -340,5 +607,11 @@ watch(
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--space-4);
+}
+
+@media (max-width: 640px) {
+  .mode-btn {
+    min-height: 44px;
+  }
 }
 </style>

@@ -32,6 +32,14 @@
   --status-contact: var(--amber-11);
   --status-closed: var(--red-11);
 
+  /* Diff */
+  --diff-added-bg: var(--green-2);
+  --diff-added-border: var(--green-6);
+  --diff-added-text: var(--green-11);
+  --diff-removed-bg: var(--red-2);
+  --diff-removed-border: var(--red-6);
+  --diff-removed-text: var(--red-11);
+
   /* Overlay & Elevation */
   --overlay-backdrop: rgba(13, 8, 8, 0.72);
   --shadow-elevated: 0 4px 24px rgba(13, 8, 8, 0.45);

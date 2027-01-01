@@ -30,8 +30,18 @@ model Clan {
   leader        String
   members       Int               @default(0)
   clanLevel     Int?
+  description   String?
   warLeague     String?
+  capitalLeague String?
   badgeUrl      String?
+  warWins       Int?
+  warLosses     Int?
+  warTies       Int?
+  warWinStreak  Int?
+  isWarLogPublic Boolean?
+  warFrequency  String?
+  requiredTownHallLevel Int?
+  requiredTrophies      Int?
   status        RecruitmentStatus @default(contact)
   hasFamily     Boolean           @default(false)
   notes         String            @default("")
@@ -57,6 +67,8 @@ model FamilyClan {
   tag           String
   members       Int       @default(0)
   clanLevel     Int?
+  warLeague     String?
+  badgeUrl      String?
   contact       String
   discordUrl    String?
   notes         String    @default("")

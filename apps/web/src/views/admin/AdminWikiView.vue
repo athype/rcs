@@ -3,8 +3,12 @@ import { computed, onMounted, ref, watch } from "vue";
 import { AlertTriangle, Check, History } from "lucide-vue-next";
 import WikiHistoryDrawer from "@/components/admin/WikiHistoryDrawer.vue";
 import StatusPill from "@/components/ui/StatusPill.vue";
+import MarkdownContent from "@/components/wiki/MarkdownContent.vue";
+import { renderWikiMarkdown } from "@/lib/wikiMarkdown";
 import { useWikiStore } from "@/stores/wiki";
 import type { WikiPageRecord } from "@/stores/wiki";
+
+type EditorMode = "write" | "preview" | "split";
 
 const wikiStore = useWikiStore();
 
@@ -13,6 +17,7 @@ const title = ref("");
 const eyebrow = ref("");
 const markdown = ref("");
 const savedSnapshot = ref("");
+const editorMode = ref<EditorMode>("write");
 
 const saving = ref(false);
 const errorMessage = ref<string | null>(null);
@@ -28,6 +33,9 @@ const currentSnapshot = computed(() =>
   JSON.stringify({ title: title.value, eyebrow: eyebrow.value, markdown: markdown.value }),
 );
 const isDirty = computed(() => currentSnapshot.value !== savedSnapshot.value);
+const previewMarkdown = computed(() =>
+  renderWikiMarkdown(markdown.value.replace(/^\s*#\s+[^\n]+\n+/, "")),
+);
 
 function syncFormFromPage() {
   const page = activePage.value;
@@ -167,10 +175,62 @@ async function handleSave() {
           <input v-model="eyebrow" type="text" class="control-input" />
         </label>
 
-        <label class="field">
-          <span class="field-label">Markdown</span>
-          <textarea v-model="markdown" rows="18" class="control-textarea mono"></textarea>
-        </label>
+        <div class="field">
+          <div class="markdown-toolbar">
+            <label for="admin-wiki-markdown" class="field-label">Markdown</label>
+            <div class="mode-switcher" role="group" aria-label="Editor view mode">
+              <button
+                type="button"
+                class="mode-btn"
+                :class="{ 'is-active': editorMode === 'write' }"
+                :aria-pressed="editorMode === 'write'"
+                @click="editorMode = 'write'"
+              >
+                Write
+              </button>
+              <button
+                type="button"
+                class="mode-btn"
+                :class="{ 'is-active': editorMode === 'preview' }"
+                :aria-pressed="editorMode === 'preview'"
+                @click="editorMode = 'preview'"
+              >
+                Preview
+              </button>
+              <button
+                type="button"
+                class="mode-btn"
+                :class="{ 'is-active': editorMode === 'split' }"
+                :aria-pressed="editorMode === 'split'"
+                @click="editorMode = 'split'"
+              >
+                Split
+              </button>
+            </div>
+          </div>
+
+          <div class="markdown-workspace" :class="{ 'is-split': editorMode === 'split' }">
+            <textarea
+              v-show="editorMode !== 'preview'"
+              id="admin-wiki-markdown"
+              v-model="markdown"
+              rows="18"
+              class="control-textarea mono"
+            ></textarea>
+
+            <div
+              v-if="editorMode !== 'write'"
+              class="markdown-preview-pane"
+              aria-label="Live markdown preview"
+            >
+              <header class="preview-pane-header">
+                <span class="mono-label">{{ eyebrow || "Wiki page" }}</span>
+                <h2 class="preview-pane-title">{{ title || "Untitled page" }}</h2>
+              </header>
+              <MarkdownContent :html="previewMarkdown.html" disable-navigation />
+            </div>
+          </div>
+        </div>
 
         <footer class="dirty-bar">
           <span class="dirty-label">{{ isDirty ? "Unsaved changes" : "No changes" }}</span>
@@ -205,6 +265,9 @@ async function handleSave() {
       :open="historyOpen"
       :slug="activePage.slug"
       :page-title="activePage.title"
+      :current-title="activePage.title"
+      :current-eyebrow="activePage.eyebrow"
+      :current-markdown="activePage.markdown"
       @close="historyOpen = false"
       @restored="handleRestored"
     />
@@ -376,6 +439,87 @@ async function handleSave() {
   border-color: var(--brand-pressed);
 }
 
+.markdown-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.mode-switcher {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+}
+
+.mode-btn {
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-control);
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.mode-btn:hover {
+  color: var(--text-strong);
+}
+
+.mode-btn.is-active {
+  background: var(--surface-3);
+  color: var(--text-strong);
+}
+
+.mode-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.markdown-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.markdown-workspace.is-split {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.markdown-preview-pane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 320px;
+  max-height: 620px;
+  overflow: auto;
+  padding: var(--space-4);
+  background: var(--bg-deep);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+}
+
+.preview-pane-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.preview-pane-title {
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+
 .dirty-bar {
   display: flex;
   align-items: center;
@@ -402,9 +546,19 @@ async function handleSave() {
   color: var(--text-muted);
 }
 
+@media (max-width: 1100px) {
+  .markdown-workspace.is-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 900px) {
   .wiki-editor-grid {
     grid-template-columns: 1fr;
+  }
+
+  .mode-btn {
+    min-height: 44px;
   }
 }
 </style>

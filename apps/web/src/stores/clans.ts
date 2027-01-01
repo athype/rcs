@@ -24,8 +24,18 @@ export interface ClanSummary {
   leader: string;
   members: number;
   clanLevel: number | null;
+  description: string | null;
   warLeague: string | null;
+  capitalLeague: string | null;
   badgeUrl: string | null;
+  warWins: number | null;
+  warLosses: number | null;
+  warTies: number | null;
+  warWinStreak: number | null;
+  isWarLogPublic: boolean | null;
+  warFrequency: string | null;
+  requiredTownHallLevel: number | null;
+  requiredTrophies: number | null;
   status: RecruitmentStatus;
   hasFamily: boolean;
   notes: string;
@@ -42,6 +52,8 @@ export interface FamilyClan {
   tag: string;
   members: number;
   clanLevel: number | null;
+  warLeague: string | null;
+  badgeUrl: string | null;
   contact: string;
   discordUrl: string | null;
   notes: string;
@@ -167,8 +179,31 @@ function parseClan(raw: unknown): ClanSummary | null {
     leader: raw.leader,
     members: raw.members,
     clanLevel: "clanLevel" in raw && typeof raw.clanLevel === "number" ? raw.clanLevel : null,
+    description:
+      "description" in raw && typeof raw.description === "string" ? raw.description : null,
     warLeague: "warLeague" in raw && typeof raw.warLeague === "string" ? raw.warLeague : null,
+    capitalLeague:
+      "capitalLeague" in raw && typeof raw.capitalLeague === "string" ? raw.capitalLeague : null,
     badgeUrl: "badgeUrl" in raw && typeof raw.badgeUrl === "string" ? raw.badgeUrl : null,
+    warWins: "warWins" in raw && typeof raw.warWins === "number" ? raw.warWins : null,
+    warLosses: "warLosses" in raw && typeof raw.warLosses === "number" ? raw.warLosses : null,
+    warTies: "warTies" in raw && typeof raw.warTies === "number" ? raw.warTies : null,
+    warWinStreak:
+      "warWinStreak" in raw && typeof raw.warWinStreak === "number" ? raw.warWinStreak : null,
+    isWarLogPublic:
+      "isWarLogPublic" in raw && typeof raw.isWarLogPublic === "boolean"
+        ? raw.isWarLogPublic
+        : null,
+    warFrequency:
+      "warFrequency" in raw && typeof raw.warFrequency === "string" ? raw.warFrequency : null,
+    requiredTownHallLevel:
+      "requiredTownHallLevel" in raw && typeof raw.requiredTownHallLevel === "number"
+        ? raw.requiredTownHallLevel
+        : null,
+    requiredTrophies:
+      "requiredTrophies" in raw && typeof raw.requiredTrophies === "number"
+        ? raw.requiredTrophies
+        : null,
     status: raw.status,
     hasFamily: "hasFamily" in raw && typeof raw.hasFamily === "boolean" ? raw.hasFamily : false,
     notes: "notes" in raw && typeof raw.notes === "string" ? raw.notes : "",
@@ -208,6 +243,8 @@ function parseFamilyClan(raw: unknown): FamilyClan | null {
     tag: raw.tag,
     members: raw.members,
     clanLevel: "clanLevel" in raw && typeof raw.clanLevel === "number" ? raw.clanLevel : null,
+    warLeague: "warLeague" in raw && typeof raw.warLeague === "string" ? raw.warLeague : null,
+    badgeUrl: "badgeUrl" in raw && typeof raw.badgeUrl === "string" ? raw.badgeUrl : null,
     contact: raw.contact,
     discordUrl: "discordUrl" in raw && typeof raw.discordUrl === "string" ? raw.discordUrl : null,
     notes: "notes" in raw && typeof raw.notes === "string" ? raw.notes : "",
@@ -248,8 +285,18 @@ const FALLBACK_CLANS: Array<ClanSummary> = [
     leader: "Lavi",
     members: 44,
     clanLevel: null,
+    description: null,
     warLeague: null,
+    capitalLeague: null,
     badgeUrl: null,
+    warWins: null,
+    warLosses: null,
+    warTies: null,
+    warWinStreak: null,
+    isWarLogPublic: null,
+    warFrequency: null,
+    requiredTownHallLevel: null,
+    requiredTrophies: null,
     status: "contact",
     hasFamily: false,
     notes: "Required: TH12: 50/50/20 TH13: 65/65/40 TH14: 70/70/50/20.",
@@ -265,8 +312,18 @@ const FALLBACK_CLANS: Array<ClanSummary> = [
     leader: "Knight",
     members: 45,
     clanLevel: null,
+    description: null,
     warLeague: null,
+    capitalLeague: null,
     badgeUrl: null,
+    warWins: null,
+    warLosses: null,
+    warTies: null,
+    warWinStreak: null,
+    isWarLogPublic: null,
+    warFrequency: null,
+    requiredTownHallLevel: null,
+    requiredTrophies: null,
     status: "contact",
     hasFamily: true,
     notes: "Max and Top performing TH16s only. Apply on Discord.",
@@ -282,8 +339,18 @@ const FALLBACK_CLANS: Array<ClanSummary> = [
     leader: "MyDanes",
     members: 47,
     clanLevel: null,
+    description: null,
     warLeague: null,
+    capitalLeague: null,
     badgeUrl: null,
+    warWins: null,
+    warLosses: null,
+    warTies: null,
+    warWinStreak: null,
+    isWarLogPublic: null,
+    warFrequency: null,
+    requiredTownHallLevel: null,
+    requiredTrophies: null,
     status: "open",
     hasFamily: true,
     notes: "Accepting TH15+. Recently coming off a 115 win streak.",
@@ -302,6 +369,8 @@ const FALLBACK_FAMILY_CLANS: Array<FamilyClan> = [
     tag: "#2QLL9LOJO",
     members: 39,
     clanLevel: null,
+    warLeague: null,
+    badgeUrl: null,
     contact: "Knight",
     discordUrl: "https://discord.gg/mQ3u9cps3G",
     notes: "Progressing TH16s. Apply on Discord.",

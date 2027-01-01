@@ -22,8 +22,18 @@ export interface ClanDto {
   leader: string;
   members: number;
   clanLevel: number | null;
+  description: string | null;
   warLeague: string | null;
+  capitalLeague: string | null;
   badgeUrl: string | null;
+  warWins: number | null;
+  warLosses: number | null;
+  warTies: number | null;
+  warWinStreak: number | null;
+  isWarLogPublic: boolean | null;
+  warFrequency: string | null;
+  requiredTownHallLevel: number | null;
+  requiredTrophies: number | null;
   status: RecruitmentStatus;
   hasFamily: boolean;
   notes: string;
@@ -41,6 +51,8 @@ export interface FamilyClanDto {
   tag: string;
   members: number;
   clanLevel: number | null;
+  warLeague: string | null;
+  badgeUrl: string | null;
   contact: string;
   discordUrl: string | null;
   notes: string;
@@ -147,8 +159,18 @@ export function toClanDto(clan: Clan): ClanDto {
     leader: clan.leader,
     members: clan.members,
     clanLevel: clan.clanLevel,
+    description: clan.description,
     warLeague: clan.warLeague,
+    capitalLeague: clan.capitalLeague,
     badgeUrl: clan.badgeUrl,
+    warWins: clan.warWins,
+    warLosses: clan.warLosses,
+    warTies: clan.warTies,
+    warWinStreak: clan.warWinStreak,
+    isWarLogPublic: clan.isWarLogPublic,
+    warFrequency: clan.warFrequency,
+    requiredTownHallLevel: clan.requiredTownHallLevel,
+    requiredTrophies: clan.requiredTrophies,
     status: clan.status,
     hasFamily: clan.hasFamily,
     notes: clan.notes,
@@ -168,6 +190,8 @@ export function toFamilyClanDto(family: FamilyClan): FamilyClanDto {
     tag: family.tag,
     members: family.members,
     clanLevel: family.clanLevel,
+    warLeague: family.warLeague,
+    badgeUrl: family.badgeUrl,
     contact: family.contact,
     discordUrl: family.discordUrl,
     notes: family.notes,

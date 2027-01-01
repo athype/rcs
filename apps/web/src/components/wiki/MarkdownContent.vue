@@ -1,9 +1,15 @@
 <script setup lang="ts">
 import { useRouter } from "vue-router";
 
-defineProps<{
-  html: string;
-}>();
+const props = withDefaults(
+  defineProps<{
+    html: string;
+    disableNavigation?: boolean;
+  }>(),
+  {
+    disableNavigation: false,
+  },
+);
 
 const router = useRouter();
 
@@ -12,6 +18,12 @@ function isElementTarget(target: EventTarget | null): target is Element {
 }
 
 function handleClick(event: MouseEvent) {
+  if (props.disableNavigation) {
+    if (isElementTarget(event.target) && event.target.closest("a")) {
+      event.preventDefault();
+    }
+    return;
+  }
   if (event.defaultPrevented || event.button !== 0) {
     return;
   }
